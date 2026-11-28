@@ -521,12 +521,16 @@ def plan(hoy, datos, avisos):
                 continue
             pag = pm.get("pagina") or "1/1"
             quien = "do Celta Fortuna" if nombre == "fortuna" else "do Celta"
-            n = pm.get("n_total", len(pm.get("lesionados", [])))
+            n = pm.get("n_total", len(pm.get("lesionados", []))) - pm.get("n_alta", 0)          # v101: los que ya tienen el alta no cuentan como baixas
+            nombres = ", ".join(x["nombre"] for x in pm["lesionados"] if not x.get("alta"))
+            altas = [x["nombre"] for x in pm["lesionados"] if x.get("alta")]
             if n:
-                nombres = ", ".join(x["nombre"] for x in pm["lesionados"])
-                txt = f"Parte médico {quien}: {n} {'xogador' if n == 1 else 'xogadores'} en baixa. {nombres}. Moito ánimo e pronta recuperación! 💙 {etiquetas(nombre)}"
+                txt = f"Parte médico {quien}: {n} {'xogador' if n == 1 else 'xogadores'} en baixa." + (f" {nombres}." if nombres else "")
             else:
-                txt = f"Parte médico {quien}: sen baixas por lesión! 💙 {etiquetas(nombre)}"
+                txt = f"Parte médico {quien}: sen baixas por lesión!"
+            if altas:
+                txt += f" ✅ {'Recibe a alta' if len(altas) == 1 else 'Reciben a alta'}: {', '.join(altas)}."
+            txt += (" Moito ánimo e pronta recuperación! 💙 " if n else " 💙 ") + etiquetas(nombre)
             add(f"partemedico-{nombre}-{pm['firma']}-{pag.split('/')[0]}", fichero, "tarde", "cando o publique o club (ou a tarde)", txt)
     # Entradas: una historia por cada noticia nueva de entradas del Celta o del Celta Fortuna en rccelta.es.
     for fichero in sorted(f for f in datos if re.fullmatch(r"entradas_.+\.json", f)):

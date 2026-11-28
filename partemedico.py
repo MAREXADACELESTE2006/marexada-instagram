@@ -37,7 +37,10 @@ POR_IMAGEN = 6
 SALTAR = {"script", "style", "noscript"}      # (svg/button no: hay svg sin cerrar y el contador se atascaba)
 ETIQUETAS = (("diagnostico", re.compile(r"^(diagn[oó]stic[oa]?|diagnosis)\W*$", re.I)), ("lugar", re.compile(r"^(lugar|place|location)\W*$", re.I)),
              ("tratamiento", re.compile(r"^(tratamiento|tratamento|treatment)\W*$", re.I)),
-             ("observaciones", re.compile(r"^(observaciones|observaci[oó]ns|observacions|observations|remarks|notes)\W*$", re.I)))
+             ("observaciones", re.compile(r"^(observaciones|observaci[oó]ns|observacions|observations|remarks|notes)\W*$", re.I)),
+             ("alta", re.compile(r"^(fecha de alta|data de alta|alta( m[eé]dica| deportiva| m[eé]dica e deportiva)?|(medical |sports )?discharge( date)?)\W*$", re.I)))
+# v101: el jugador ya tiene el alta (la pone el club en observaciones, tratamiento o diagnóstico, o en su propio campo «alta»)
+ALTA = re.compile(r"\b(alta( m[eé]dica| deportiva)?|dad[oa] de alta|(medical |sports )?discharged?|fully recovered|totalmente recuperad[oa]|recuperad[oa] por completo)\b", re.I)
 INICIO = re.compile(r"^(lesionad[oa]s?|injured)\b", re.I)
 FECHA = re.compile(r"\b(\d{1,2})[./](\d{1,2})[./](\d{2,4})\b")
 FINAL = re.compile(r"^(s[ií]guenos|follow us|first team|firts team|primer equipo|copyright|©)", re.I)
@@ -101,7 +104,8 @@ def leer_parte(html):
         if INICIO.match(l) and i > 0:
             ventana = " ".join(lineas[i:i + 3])
             m = FECHA.search(ventana)
-            if m and not _etiqueta(lineas[i - 1]) and not FECHA.search(lineas[i - 1]):
+            sin_fecha = m is None and (bool(re.search(r"\s[-–—]$", l)) or (i + 1 < len(lineas) and bool(re.fullmatch(r"[-–—]", lineas[i + 1]))))   # v101: «Lesionado el -» (sin fecha, como Hugo González)
+            if (m or sin_fecha) and not _etiqueta(lineas[i - 1]) and not FECHA.search(lineas[i - 1]):
                 inicios.append((i, m))
     if not inicios and actualizado is None and not re.search(r"parte m[eé]dico|medical (sheet|report)", texto, re.I):
         raise ErrorLector("no encuentro el parte médico en la página")
@@ -117,21 +121,37 @@ def leer_parte(html):
             e = _etiqueta(l)
             if e:
                 actual = e
+                if e == "alta":
+                    campos.setdefault("alta", "sí")             # v101: la propia etiqueta «Alta» ya indica que la tiene
+                continue
+            if actual == "alta" and FECHA.fullmatch(l):
+                campos["alta"] = l                              # fecha de alta, si la da el club
                 continue
             if re.match(r"^ver info", l, re.I) or FECHA.fullmatch(l) or INICIO.match(l):
                 continue
             if actual and actual not in campos:
                 campos[actual] = l                       # solo la primera línea de cada campo (evita arrastrar el pie de página)
-        d, mes, a = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        a += 2000 if a < 100 else 0
-        lesionados.append({"nombre": lineas[i - 1], "fecha": f"{a:04d}-{mes:02d}-{d:02d}", "diagnostico": campos.get("diagnostico", ""),
-                           "lugar": campos.get("lugar", ""), "tratamiento": campos.get("tratamiento", ""),
-                           "observaciones": campos.get("observaciones", "")})
+        if m:
+            d, mes, a = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            a += 2000 if a < 100 else 0
+            fecha = f"{a:04d}-{mes:02d}-{d:02d}"
+        else:
+            fecha = ""                                            # el club no da la fecha de la lesión
+        x = {"nombre": lineas[i - 1], "fecha": fecha, "diagnostico": campos.get("diagnostico", ""),
+             "lugar": campos.get("lugar", ""), "tratamiento": campos.get("tratamiento", ""),
+             "observaciones": campos.get("observaciones", "")}
+        if campos.get("alta") or any(ALTA.search(x[k]) for k in ("diagnostico", "tratamiento", "observaciones")):
+            x["alta"] = True                                    # v101: de alta -> en la imagen va con check verde en vez de la cruz roja
+            fa = FECHA.search(campos.get("alta", ""))
+            if fa:
+                aa = int(fa.group(3)) + (2000 if int(fa.group(3)) < 100 else 0)
+                x["fecha_alta"] = f"{aa:04d}-{int(fa.group(2)):02d}-{int(fa.group(1)):02d}"
+        lesionados.append(x)
     return actualizado, lesionados
 
 
 def firma(lesionados):
-    base = "|".join(f"{x['nombre']}~{x['fecha']}~{x['diagnostico']}" for x in lesionados)
+    base = "|".join(f"{x['nombre']}~{x['fecha']}~{x['diagnostico']}" + ("~alta" if x.get("alta") else "") for x in lesionados)   # v101: cambia al darle el alta
     return hashlib.sha1(base.encode("utf-8")).hexdigest()[:10]
 
 
@@ -183,7 +203,7 @@ def main():
                 os.remove(os.path.join(a.salida, viejo))
         for n, trozo in enumerate(trozos, 1):
             datos = {"tipo": "partemedico", "competicion": "liga", "tag": cfg["tag"], "equipo": equipo, "actualizado": actualizado,
-                     "pagina": f"{n}/{len(trozos)}" if len(trozos) > 1 else None, "n_total": len(lesionados), "firma": f, "hoy": a.hoy, "lesionados": trozo}
+                     "pagina": f"{n}/{len(trozos)}" if len(trozos) > 1 else None, "n_total": len(lesionados), "n_alta": sum(1 for x in lesionados if x.get("alta")), "firma": f, "hoy": a.hoy, "lesionados": trozo}
             nombre = f"partemedico_{equipo}.json" if n == 1 else f"partemedico_{equipo}_{n}.json"
             with open(os.path.join(a.salida, nombre), "w", encoding="utf-8") as fh:
                 json.dump(datos, fh, ensure_ascii=False, indent=1)

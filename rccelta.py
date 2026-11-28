@@ -37,11 +37,28 @@ def norm(t):
 GENERICAS = {"c", "f", "ud", "cf", "fc", "cd", "rc", "rcd", "sd", "ad", "ce", "uds", "royale", "club", "de", "la", "el", "sk", "sc"}
 
 
+# v101: erratas y nombres alternativos que escribe el club («Villareal», «Vila-real»...) -> el nombre que usa equipos.json
+ALIAS = ((re.compile(r"\bvil+a\s?r+e+a?l\b"), "villarreal"),)
+
+
+def _tokens_equipos():
+    """palabra distintiva -> slug (solo las que no se repiten entre clubes), para el parecido por errata."""
+    cuenta, mapa = {}, {}
+    for slug, e in EQUIPOS.items():
+        for w in {w for w in norm(e["nombre"]).split() if w not in GENERICAS and len(w) >= 6}:
+            cuenta[w] = cuenta.get(w, 0) + 1
+            mapa[w] = slug
+    return {w: sl for w, sl in mapa.items() if cuenta[w] == 1}
+
+
 def slug_equipo(nombre):
     """'Levante UD' -> 'levante-ud'. None si el club no está en los packs de escudos."""
     if not nombre:
         return None
-    a = {w for w in norm(nombre).split() if w not in GENERICAS}
+    n = norm(nombre)
+    for rx, sustituto in ALIAS:
+        n = rx.sub(sustituto, n)
+    a = {w for w in n.split() if w not in GENERICAS}
     if a == {"celta"}:
         return "celta-vigo"
     mejor, pts = None, 0.0
@@ -52,6 +69,18 @@ def slug_equipo(nombre):
         j = len(a & b) / len(a | b)
         if j > pts:
             mejor, pts = slug, j
+    if pts < 0.5 and re.search(r"\s(?:en|no|na)\s", " " + n + " ") and len(a) > 1:   # v101: «Villarreal CF en Abanca Balaídos» -> solo lo de antes del «en»
+        antes = re.split(r"\s(?:en|no|na)\s", n.strip())[0].strip()
+        if antes and antes != n.strip():
+            return slug_equipo(antes)
+    if pts < 0.5:                                      # v101: errata de una letra o dos en el nombre («Villareal») -> parecido con un club único
+        import difflib
+        tk = _tokens_equipos()
+        for w in sorted(a, key=len, reverse=True):
+            if len(w) >= 6:
+                cerca = difflib.get_close_matches(w, list(tk), n=1, cutoff=0.88)
+                if cerca:
+                    return tk[cerca[0]]
     return mejor if pts >= 0.5 else None
 
 
@@ -238,7 +267,7 @@ def parse_convocatoria(titulo, texto):
     for pat in (r"(?:recibir|visitar)\s+(?:al|a la|a los|a las|a|el|la)\s+(.+)$", r"\bante\s+(?:el|la|los|las)\s+(.+)$", r"\bante\s+(.+)$"):
         mr = re.search(pat, titulo)
         if mr:
-            rival = mr.group(1).strip()
+            rival = re.split(r"\s+(?:en|no|na)\s+", mr.group(1).strip())[0].strip()      # v101: «…el Villarreal CF en Abanca Balaídos» -> «Villarreal CF» (con el estadio no salía el escudo)
             break
     if not rival:  # "Convocatoria ... para su visita al estadio «El Molinón»": el rival va en el cuerpo
         mr = re.search(r"horas,?\s*(?:al|a la|a los|a las|a)\s+(.+?)\.\s", texto)

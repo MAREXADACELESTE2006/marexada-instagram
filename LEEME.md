@@ -1,12 +1,144 @@
-# Marexada Celeste · Instagram automático · v85
+# Marexada Celeste · Instagram automático · v102
 
 Diseños de partido + lector de la web del club (rccelta.es).
 Descubre las noticias del club, genera las historias y las publica en Instagram (ver las novedades de cada versión).
 
+## Novedades v102 (fotos de los jugadores en el parte médico)
+- **Foto del jugador en cada tarjeta del parte médico** (Celta y Celta Fortuna), en círculo y con una insignia pequeña abajo a la derecha: **cruz roja = baja, check verde = alta**. Ejemplos: `ejemplos/ejemplo_partemedico_alta.jpg` (Celta) y `ejemplos/ejemplo_partemedico_fortuna_fotos.jpg` (Fortuna).
+- Las fotos son las de `assets/caras`. Si un jugador no tiene foto (o el nombre deja dudas), la tarjeta sale como antes, con el círculo blanco y la cruz roja o el check verde.
+- **Celta Fortuna:** todo lo de la v101 (altas, jugadores sin fecha de lesión) y la v102 (fotos) se aplica igual que al primer equipo, porque usan el mismo lector y el mismo diseño. Al leer los «Lesionado el -», en el parte del Fortuna sale ahora Anthony Khayat, que antes se saltaba.
+
+## Novedades v101 (escudo del Villarreal, altas en el parte médico y jugadores sin fecha de lesión)
+- **Escudo que no salía en la convocatoria del Villarreal (causa real):** el club titula «Convocatoria del Celta para recibir el Villarreal CF **en Abanca Balaídos**» y el programa leía como rival «Villarreal CF en Abanca Balaídos», que no coincidía con ningún escudo. Ahora el rival se corta antes del «en <estadio>» (y, por si acaso, también al buscar el escudo). Además se reconocen erratas («Villareal», «Vila-real»…) y cualquier errata de una o dos letras en clubes con escudo. Ejemplo: `ejemplos/ejemplo_convocatoria_villarreal.jpg`.
+- **Parte médico con altas:** el jugador que recibe el alta (Borja Iglesias, Starfelt…) ya no lleva la cruz roja. Sale con un **check verde**, la tarjeta en verde y **«ALTA MÉDICA»** (con la fecha del alta si el club la da, y «tras N días» de baja) en lugar de «DENDE». Ejemplo: `ejemplos/ejemplo_partemedico_alta.jpg`.
+  - El club lo escribe en observaciones («Entrenamiento con el grupo. ALTA»): se detecta «alta» (también «Alta médica», «Alta deportiva», «Medical discharge», «Discharged»…) en el diagnóstico, el tratamiento o las observaciones, o en un campo propio «Alta / Fecha de alta».
+  - **Sale una historia nueva** cuando alguien recibe el alta (la firma del parte cambia). El texto separa bajas y altas: «3 xogadores en baixa. … ✅ Reciben a alta: Borja Iglesias, Carl Starfelt.» Los de alta no cuentan como bajas.
+- **Jugadores sin fecha de lesión:** el club pone «Lesionado el -» (como Hugo González) y el programa se lo saltaba. Ahora sale en el parte con «—» en lugar de la fecha. Si la lesión es de hoy, pone «hoxe» en vez de «0 días».
+- El resto de la versión no cambia (el chat de Telegram para X de la v100 sigue igual).
+
+## Novedades v100 (chat de Telegram aparte para publicar en X, gratis)
+- **Nuevo, opcional:** un segundo chat de Telegram («Marexada X») con el secreto `TELEGRAM_CHAT_ID_X`. Si no existe, todo funciona exactamente como en la v99.
+- **Qué llega a ese chat:** todas las historias **menos** el directo (goles, tarjetas, penaltis parados) y los pronósticos (enquisas). Sí llegan inicio, descanso, final, convocatorias, alineaciones, entradas, cumpleaños, etc.
+- **Cada aviso lleva** la imagen, el texto ya preparado para X (sin la hora del principio, sin menciones `@jugador` de Instagram —se deja `@rccelta`— y recortado a 280 caracteres sin perder los hashtags) y el botón **«🐦 Publicar en X»**, que abre X con el texto escrito. La imagen se guarda desde Telegram y se adjunta a mano (X no permite adjuntarla por enlace). No usa la API de X, que es de pago.
+- **Un solo final por equipo y día** en el chat de X (resultado o crónica, el primero que salga); en el chat de siempre siguen llegando los dos.
+- **El chat de siempre no cambia** (ni el resumen diario, ni los «✅ Publicada en Instagram»). Si falla el envío al chat de X, el chat de siempre no se repite: solo recibe un «⚠️ No se pudo enviar al chat de X».
+- Al lanzar el trabajo **a mano**, el chat de X recibe un mensaje «✅ Chat de X conectado» para comprobar que está bien enlazado.
+- Cambia `SIN_X` (arriba del bloque de Telegram en `diario.py`) para dejar fuera o meter otros tipos de historia.
+
+## Novedades v99 (el final del partido ya no se publica dos veces en Instagram)
+- **Fallo corregido:** el resultado (marcador, con o sin goleadores) y la crónica de rccelta.es del mismo partido tienen claves distintas (`resultado-…` y `cronica-…`), y las dos se subían a Instagram: el Celta 1-2 Bournemouth salió dos veces.
+- **Ahora:** en Instagram solo sale **un final por equipo y partido** (grupo `final-<equipo>`, en `instagram.encolar`): la primera que se genera; si ya hay una pendiente, publicada o simulada de las últimas 30 h, la segunda no se encola. **En Telegram siguen llegando las dos** (la de la crónica con el aviso de «substitúea»), por si quieres subir tú la mejor.
+
+## Novedades v98 (UNA sola imagen para las entradas de visitante)
+- **Una sola imagen, la del club:** los datos que da el club (competición, escudos de los dos equipos, jornada, día y hora del partido, y los 3 puntos: pre-reserva, precio, localidades) **más un bloque de la peña** abajo: «**Se non che toca polo club, ponte en contacto connosco**», con el WhatsApp, el correo y «**Prazo na peña: ata o venres 27/11**». Ejemplo: `ejemplos/ejemplo_entradas_visitantes_aviso.jpg`.
+  - Se quitan las publicaciones aparte: ya **no salen** «Para peñistas / Solicítaa á peña», «Únete á peña!» ni «Último día para peñistas» (se borraron `aviso_pena`, `aviso_socio` y sus ejemplos).
+  - Para que quepa, en las imágenes de entradas de **visitante** se compacta un poco la parte de arriba (logo de la competición más pequeño, escudos algo más arriba) y las tarjetas de datos son más bajas. Las entradas normales (partidos en casa) quedan exactamente como estaban.
+- **Aviso «últimas horas» (día que cierra el club, 10:00):** misma imagen, con el bloque «ÚLTIMAS HORAS · A PRE-RESERVA PECHA HOXE · ÁS 12:00 H» en lugar de los 3 puntos, y debajo el mismo bloque de la peña. Ejemplo: `ejemplos/ejemplo_entradas_visitantes_ultimas.jpg`.
+- **Fecha de la peña:** sigue siendo el cierre del club + `PENA_DIAS_DESPUES` día (1, en `entradas.py`): la peña va un día DESPUÉS, para quien no resulta seleccionado por el club. Solo se muestra mientras queda por llegar (si ya pasó, el bloque sale sin fecha). El WhatsApp y el correo están en `CONTACTO_PENA` (`generar_historia.py`; el teléfono también en `HIST_TEL` de `diario.py` para el texto de la publicación).
+- Los **textos de las publicaciones** añaden «Se non che toca polo club, ponte en contacto connosco ata o venres 27/11: WhatsApp 623 785 395.»
+- Recorrido con Marsella: 23-25/11 una imagen (anuncio); 26/11 anuncio (si no salió ya) + «últimas horas»; 27/11 nada (el club ya cerró).
+
+## Novedades v97 (SUSTITUIDO por la v98: ya no hay publicaciones aparte para la peña ni para hacerse socio)
+Orden de las publicaciones: **1) el anuncio del club** (sin cambios) → **2) «Se non che toca polo club, solicítaa á peña»** → **3) «Únete á peña!»**.
+- **La publicación de la peña (2.ª) cambia de titular:** ahora el mensaje principal es «**SE NON CHE TOCA POLO CLUB, SOLICÍTAA Á PEÑA!**» (la última línea en color de acento), con «Xestionámosche a entrada de visitante», la fecha de cierre de la peña en grande («**ATA O VENRES 27/11**») y el WhatsApp y el correo. Ya no lleva el «Queres que che xestionemos…». Ejemplo: `ejemplos/ejemplo_aviso_pena.jpg`.
+- **Último día de la peña:** misma imagen con «ÚLTIMO DÍA PARA PEÑISTAS» y «SÓ ATA HOXE, VENRES 27/11» (`ejemplos/ejemplo_aviso_pena_ultimo_dia.jpg`).
+- **La 3.ª («ÚNETE Á PEÑA!») y el anuncio del club no cambian.** En el aviso «últimas horas» del club, la nota pasa a «Se non che toca, solicítaa á peña ata o venres 27/11».
+- Los textos de las publicaciones usan la misma fórmula («Se non vos toca polo club, solicitádea á peña ata o venres 27/11…»).
+
+## Novedades v96 (la fecha de la peña sigue valiendo; las publicaciones aparte, sustituidas por la v98)
+- **Corrección de fondo:** la peña cierra la gestión **un día después** que la pre-reserva del club, para quien **no resulta seleccionado por el club** y quiere pedirla por la peña. (En la v95 estaba al revés.) La constante es `PENA_DIAS_DESPUES = 1` (arriba de `entradas.py`; `diario.py` la importa). Fecha de la peña = cierre del club + 1 día (Marsella: club jueves 26/11 12:00 → peña viernes 27/11). Solo se da el día, no la hora.
+  - Como la peña va después, la noticia de entradas ahora se sigue tratando como vigente un día más tras el cierre del club (`entradas.py` y `control_actualidad`), y ese día **no salen historias del club** (la pre-reserva ya cerró), solo la del último día de la peña.
+- **El aviso para peñistas se parte en DOS publicaciones** (antes era una sola, muy cargada), cada una con más aire:
+  1. **«PARA PEÑISTAS»** (`aviso_pena`): «Queres que che xestionemos a entrada visitante?» + «**Se non che toca polo club, pódela pedir pola peña — ATA O VENRES 27/11**» + WhatsApp y correo. Ejemplo: `ejemplos/ejemplo_aviso_pena.jpg`.
+  2. **«ÚNETE Á PEÑA!»** (`aviso_socio`, nueva): la invitación a hacerse socio/a, con 4 ventajas (prioridade nas entradas de visitante, xestión das entradas pola peña, sorteos/viaxes/descontos, porra e liga Biwenger) y el contacto. Ejemplo: `ejemplos/ejemplo_aviso_socio.jpg`. Sale justo después de la anterior (clave `entradas-socio-…`), solo junto a la normal (no el último día).
+- **Último día de la peña (viernes 27/11, a las 09:00 y vale todo el día):** sale «**ÚLTIMO DÍA PARA PEÑISTAS — SÓ ATA HOXE, VENRES 27/11**» en lugar de la normal. Ejemplo: `ejemplos/ejemplo_aviso_pena_ultimo_dia.jpg`.
+- **Aviso del último día del club (jueves 26/11, 10:00):** debajo de «Fai a pre-reserva agora no Portal do Celtista» ahora dice «**Se non che toca, pídea pola peña ata o venres 27/11**» (sustituye a la nota de la v95).
+- **Textos de las publicaciones** (en gallego) mencionan la peña: «Peñistas: se non che toca polo club, pódela pedir pola peña ata o venres 27/11».
+- Recorrido con Marsella: 23-24/11 entradas + peñistas + socio; 26/11 «últimas horas» del club (con la nota de la peña); 27/11 «último día para peñistas»; 28/11 nada.
+
+## Novedades v95 (SUSTITUIDO por la v96: allí la peña cerraba un día ANTES que el club y es un día DESPUÉS)
+- **Problema:** la pre-reserva del club cierra un día DESPUÉS de que la peña cierre la gestión de las entradas de visitante, y las historias solo daban la fecha del club.
+  **Se ha montado así: la peña cierra `PENA_DIAS_ANTES = 1` día antes que el club** (constante al principio de `diario.py`; si fuera al revés o distinto, se cambia ahí, y si la peña tiene una hora de cierre, se puede añadir). La fecha de la peña se calcula sola a partir de la del club (Marsella: club jueves 26/11 12:00 → peña mércores 25/11).
+- **Qué cambia en las historias de entradas de visitante:**
+  - **Historia para peñistas:** debajo de «Ponte en contacto connosco» sale la fecha de cierre de la peña en grande: «**ATA O MÉRCORES 25/11**». También en el texto de la publicación («Prazo para peñistas: ata o mércores 25/11»).
+  - **Historia de entradas (la del club):** el texto de la publicación añade «Peñistas: a peña xestiona a entrada ata o mércores 25/11.»
+  - **Nuevo: último día para peñistas.** El día que cierra la peña (a las 09:00, y vale todo el día) sale una historia para peñistas con «**ÚLTIMO DÍA PARA PEÑISTAS**» y «**SÓ ATA HOXE, MÉRCORES 25/11**». Ese día sale esta en lugar de la historia normal para peñistas (nunca las dos). Ejemplo: `ejemplos/ejemplo_aviso_pena_ultimo_dia.jpg`.
+  - **Aviso del último día del club (v94):** debajo de «Fai a pre-reserva agora no Portal do Celtista» añade «**A xestión de entradas da peña xa pechou**», para que un peñista que lo vea ese día no crea que aún puede pedírselo a la peña.
+  - Si la fecha de la peña ya pasó cuando el motor detecta la noticia, no sale historia para peñistas. Si el club no da plazo, la historia para peñistas sale sin fecha, como antes.
+- Recorrido con Marsella: 24/11 → entradas + peñistas con «ata o mércores 25/11»; 25/11 → «último día para peñistas»; 26/11 → «últimas horas» del club con la nota de que la peña ya cerró.
+
+## Novedades v94
+- **El aviso del último día de la pre-reserva (entradas de visitante) ahora enseña la hora de cierre.** La historia que sale el día que remata el plazo (a las 10:00) ya no repite los puntos 1-2-3: lleva un bloque con «**ÚLTIMAS HORAS**», «A PRE-RESERVA PECHA HOXE» y la hora en grande («**ÁS 12:00 H**»), y debajo «Fai a pre-reserva agora no Portal do Celtista». Ejemplo: `ejemplos/ejemplo_entradas_visitantes_ultimas.jpg`.
+  - Solo se crea ese día (`crear_aviso_pena` escribe un `ultimas_*.json`); los demás días la historia de entradas es la de siempre. Si el cierre es a medianoche, pone «ATA A MEIANOITE».
+  - El texto de la publicación dice «Non o deixes para o final! A pre-reserva de entradas para X remata ás 12:00 h do 26/11…». (No usa «últimas horas» ni «hoxe» en el texto, porque el control de actualidad descarta las historias con lenguaje temporal; en la imagen sí, porque solo existe el día de cierre.)
+  - La historia **no se publica después de la hora de cierre**: la ventana de publicación se corta a esa hora (`ventana_instagram`).
+- Sin cambios en el resto.
+
+## Novedades v93
+- **Historia para peñistas:** el titular pasa a «QUERES QUE CHE XESTIONEMOS A ENTRADA VISITANTE?» (sin el «DE»), y «PARA PEÑISTAS» y «E SE AÍNDA NON ES SOCIO/A?» salen bastante más grandes y en negrita.
+- **Arreglo posible de historias repetidas.** `estado/publicado.json` solo guarda un número limitado de claves y, al recortarlo, `diario.py` se quedaba con las 400 últimas **por orden alfabético** (no las más nuevas): según se llenaba, iba perdiendo claves recientes que empiezan por letras tempranas (`alineacion-`, `clasificacion-`, `convocatoria-`, `cumpleanos-`, `efemeride-`, `entradas-`…) y esas historias podían volver a generarse. Ahora se conservan las **800 claves más nuevas**.
+  Esto es una causa posible, no confirmada: depende de cuántas claves tenga el `publicado.json` de tu repositorio.
+- Sin cambios en cuándo sale cada historia.
+
+## Novedades v92 (rediseño de los avisos de entradas de visitante)
+- **AVISO más discreto y profesional.** Sin pastilla roja ni halo: una campana de alarma ámbar y «A V I S O» con letras espaciadas y dos líneas finas a los lados, en el sitio del «REAL CLUB CELTA» (o «CELTA FORTUNA»). Vale también para el recordatorio del último día de la pre-reserva. Ejemplo: `ejemplos/ejemplo_entradas_visitantes_aviso.jpg`.
+- **Historia para peñistas rediseñada (en gallego).** Mismo lenguaje que el resto de historias: cabecera con AVISO, título y partido; «PARA PEÑISTAS» y el mensaje «**Queres que che xestionemos a entrada de visitante? Ponte en contacto connosco**»; una tarjeta translúcida con dos filas (círculo de acento con icono + WhatsApp y correo, como los puntos 1, 2 y 3 de las entradas); y debajo «**E se aínda non es socio/a? ÚNETE Á PEÑA!**» con las ventajas. Sin cajas de colores ni bordes. Ejemplo: `ejemplos/ejemplo_aviso_pena.jpg`.
+- **Correo de la peña cambiado a marexadaceleste2006@gmail.com** (imagen y texto de la publicación). El contacto está en `CONTACTO_PENA` (`generar_historia.py`).
+- Sin cambios en cuándo sale: la historia para peñistas sale una vez por noticia de entradas de visitante, justo después de la de entradas (`crear_aviso_pena` en `diario.py`, clave `entradas-pena-…`).
+
+## Novedades v90
+- **Calendario del baloncesto desde la web de la Federación, como el resultado.** `baloncesto.py` ahora lee también `feb.es/competiciones/calendario.aspx?g=4&t=AAAA&nm=lfendesa` (tabla Local | Resultado | Visitante de cada jornada; en los partidos por jugar la columna del medio trae «SÁBADO 28/11/2026 16:45»).
+  Función `leer_calendario_feb`; el año de temporada `t` se calcula solo (agosto-diciembre = año actual, enero-julio = año anterior). Ahora el **próximo partido sale de la FEB** (día y hora oficiales) y **BetExplorer queda de reserva**: si la FEB no da calendario, se usa BetExplorer como antes.
+  - Una hora «0:00» en la FEB significa «sin hora todavía»: el partido sale sin hora.
+  - El calendario de la FEB tarda días en poner los marcadores: por eso un partido que ya tiene marcador en la página de resultados nunca se da como «próximo», aunque el calendario lo siga viendo pendiente.
+  - Prueba sin internet: `python baloncesto.py --feb fixtures/feb_resultados_RECONSTRUIDO.html --calendario-feb fixtures/feb_calendario_RECONSTRUIDO.html --calendario fixtures/betexplorer_baloncesto_calendario_RECONSTRUIDO.html --resultados fixtures/betexplorer_baloncesto_resultados_RECONSTRUIDO.html --hoy 2026-11-25`
+    (debe dar «Innova-TSN Leganés - Celta Femxa Zorka, Sáb 28/11 · 16:45»). `fixtures/feb_calendario_RECONSTRUIDO.html` es una copia RECONSTRUIDA: equipos, días, horas y marcadores (jornadas 7 a 11) reales leídos el 25/11/2026, pero el HTML lo he rehecho con la forma que creo que tiene.
+  - **A comprobar con la primera ejecución real:** si la FEB cambia la tabla, se guarda `baloncesto_calendario_feb_DEBUG.html` en `datos/` y el programa sigue con BetExplorer.
+- Se probó y se descartó un resumen semanal de los lunes (resultados de la semana y próximo partido de cada equipo): no está incluido.
+
+## Novedades v88
+- **Entradas de visitante (Europa League, Liga…): ahora se entienden las noticias del club con el formato nuevo** («El Celta abre el proceso de solicitud de entradas para el partido ante el Marsella», «Ya disponibles las entradas para apoyar al Celta en el Camp Nou»).
+  Antes salían sin rival, sin escudos y sin fecha. Ahora `entradas.py`: saca el rival del texto («frente al Olympique de Marsella», «medirse al FC Barcelona»; Marsella→Marseille para el escudo), la fecha y la hora aunque no lleven día de la semana («10 de diciembre a las 18:45»),
+  detecta que es Europa League («competición continental»), marca `visitantes` y pone al club rival de local con su escudo. Los puntos clave son los del proceso (en gallego): **pre-reserva ata o xoves 26/11 ás 12:00 h · 5 €**, **entrada de visitante 15 € · 800 localidades**, **adxudicación 75 % antigüidade / 25 % sorteo**.
+- **Recordatorio el día que remata la pre-reserva** (`entradas-ultimas-…`, 10:00, vale 2 horas): «⏰ Remata a pre-reserva de entradas para …: ata o 26/11 ás 12:00 h no Portal do Celtista». La noticia sigue vigente mientras dure el plazo (`plazo_fin` en el JSON).
+- También se detectan noticias que no llevan «entradas» en el nombre, como «¡Acompaña al Celta Fortuna en su visita al Carlos Tartiere!», si el texto habla de entradas/pre-reserva/Portal Celtista/localidades.
+- Pruebas sin internet: `python entradas.py --desde fixtures/entradas_RECONSTRUIDO --hoy 2026-11-23 --dias 5` (copias RECONSTRUIDAS de las dos noticias; el texto de la del Marsella es el real, el del Camp Nou está incompleto).
+
+## Novedades v87
+- **Celta Femxa Zorka (baloncesto femenino, Liga Femenina Endesa): próximo partido y resultado**, como el AS Celtas Fem (nada de directo, alineación ni convocatoria). Nuevo `baloncesto.py`: lee el calendario y los resultados del equipo en BetExplorer
+  (`betexplorer.com/basketball/team/celta/pMyy6Tm6/…`) y escribe `proximo_baloncesto_fem.json` y `resultado_baloncesto_fem.json`. `diario.py` los publica igual que los del AS Celtas Fem: «Hoxe/Mañá xogamos!» a las 10:00 y «Final: …» al acabar
+  (no antes de 115 min desde el inicio). También entra en el modo rápido (resultado al momento) y en la agenda de partidos.
+- **Diseño propio:** azul marino con acento naranja, cabecera «CELTA FEMXA ZORKA», «LF Endesa · Xornada N», y fotos de fondo de la peña (pabellón de Navia en el próximo partido y afición en el resultado: `assets/fondos/fondo_baloncesto_*.jpg`).
+  Los 16 escudos están en `assets/escudos/` (`celta-femxa-zorka-…`, `innova-tsn-leganes-…`, etc.); si sale un equipo nuevo o con otro nombre, saldrá con sus siglas hasta que se añada a `EQUIPOS` de `baloncesto.py`.
+- **Clasificación de la Liga Femenina Endesa (v87b), de la web de la Federación:** nuevo `clasificacion_baloncesto.py` lee la «pasarela» oficial de la FEB (`feb.es/lfendesa/Pasarela/clasificacion.aspx?g=4`: tabla en HTML con la jornada y la fecha;
+  se comprobó con la jornada 8 del 22/11/2026) y escribe `clasificacion_baloncesto_fem.json`. Se publica **los lunes a las 13:00** (ninguna otra historia usa esa hora; las clasificaciones del fútbol van a las 19:00, los próximos partidos a las 10:00 y los cumpleaños a las 09:00),
+  una sola vez por jornada y solo si la jornada es de los últimos 6 días. Puntos de la FEB (2 por victoria, 1 por derrota) y DG = puntos a favor - en contra. Texto: «Así está a clasificación da Liga Femenina Endesa tras a xornada N. O Celta Femxa Zorka é Nº con X puntos.»
+  Si la FEB cambia la página, se guarda `clasificacion_baloncesto_DEBUG.html` y no se publica nada. Prueba sin internet: `python clasificacion_baloncesto.py --desde fixtures/feb_clasificacion_RECONSTRUIDO.html`.
+- **El resultado y el día/hora del baloncesto salen primero de la web oficial de la Federación** (`feb.es/lfendesa/resultados.aspx`: marcador, «Día» y «Hora» de cada partido de la jornada, hora de Madrid). `baloncesto.py` la lee primero (`leer_feb`) y BetExplorer queda de reserva
+  y para el calendario de las jornadas que aún no enseña la FEB; si el mismo día hay dato de las dos, manda la FEB. Si la FEB falla, se sigue con BetExplorer. La jornada se calcula con la lista «Jornada N(fecha)» de esa misma página.
+  Prueba sin internet: `python baloncesto.py --feb fixtures/feb_resultados_RECONSTRUIDO.html --calendario fixtures/betexplorer_baloncesto_calendario_RECONSTRUIDO.html --resultados fixtures/betexplorer_baloncesto_resultados_RECONSTRUIDO.html --hoy 2026-11-23`.
+- **A comprobar con el primer partido real:** BetExplorer es una web de apuestas y su HTML no se ha podido ver aquí (las pruebas usan copias RECONSTRUIDAS en `fixtures/`). Si no se entiende la página, el programa guarda `baloncesto_*_DEBUG.html` en el artifact y no publica nada.
+  Las horas se dan por buenas como hora de Madrid; si salieran desplazadas, se corrige poniendo la variable `BALONCESTO_DESFASE_MIN` (minutos, p. ej. -60 o 60) en GitHub → Settings → Variables → Actions.
+- Prueba sin internet: `python baloncesto.py --calendario fixtures/betexplorer_baloncesto_calendario_RECONSTRUIDO.html --resultados fixtures/betexplorer_baloncesto_resultados_RECONSTRUIDO.html --hoy 2026-11-27`.
+- Los escudos llegaron en un `.rar` comprimido: se abrió con un lector propio de RAR5 (cada archivo verificado con su CRC); las fotos del Fortuna, igual.
+
+## Novedades v86
+- **La cara de Radu (y la de cualquier jugador del once) ya sale en la alineación.** ESPN lo llama «Andrei Radu» y el programa lo conocía como «Ionuț Radu», así que no encontraba la foto. Ahora, en la alineación del Celta, si el nombre no cuadra del todo
+  se acepta el apellido cuando solo un jugador de la plantilla lo lleva y está en la misma línea (portero, defensa...). Con rivales y goleadores se sigue sin adivinar (`caras.buscar(..., plantilla=True)`).
+- **Sin etiquetas a jugadores en Instagram:** se quitan las menciones (`user_tags`) de los goles y de los cumpleaños. Las historias salen igual, sin el aviso «⚠️ Instagram no aceptó la etiqueta…». El «@cuenta» escrito en la imagen o en el texto no se toca.
+- **Todo en gallego en las imágenes del directo:** «COMEZA O ENCONTRO», «GOOOOOOL!», «PENALTI PARADO!», «NON PASA!», «VERMELLA DIRECTA!», «DOBRE AMARELA!», «EN PORTA PROPIA», y el crédito «Fotos: Web oficial do RC Celta». Sin el «¡» de apertura, que no se usa en gallego.
+  (`generar.py` reconoce ya «COMEZA…» para el fondo de inicio.)
+- **Celta Fortuna: directo y alineación, como el Celta.** `directo.py` ahora saca también los goles («GOOOOOOL!»), las expulsiones y los penaltis parados del Fortuna (`directo_fortuna_gol_NN.json`, `_tarjeta_NN.json`, `_penalti_NN.json`),
+  además del inicio y el descanso de siempre. `alineacion.py` saca el once del Fortuna (ESPN, Hypermotion) a `datos_reales/alineacion_fortuna.json`. Todo con el estilo turquesa del Fortuna y los mismos textos en gallego («Forza Celta Fortuna!»).
+  De la alineación del Fortuna no se pone el estadio (no sabemos dónde juega cada partido).
+- **Caras del Fortuna:** 16 fotos nuevas en `assets/caras/` (las otras 8 del archivo ya estaban). `caras.py` ahora reconoce cualquier foto de esa carpeta aunque el jugador no esté en `cumpleanos.json` (el nombre sale del archivo).
+- **Arreglo importante: las tarjetas rojas y los penaltis parados NO se publicaban en el modo rápido** (faltaban en `CLAVES_RAPIDAS` de `diario.py`) y solo salían en la ejecución diaria. Ya se publican al momento y valen 45 minutos.
+- Pruebas sin internet: `python directo.py --desde fixtures/espn_directo_fortuna_EJEMPLO.json` y `python alineacion.py --desde fixtures/espn_alineacion_fortuna_EJEMPLO.json --equipo fortuna --ahora 2026-11-22T15:30:00` (ejemplos INVENTADOS con la forma que creo que tiene ESPN).
+
 ## Novedades v85
 - **Alineación del Celta (primer equipo) antes del partido, automática.** Nuevo `alineacion.py`: entre 2 h 30 min antes y 10 min después del inicio mira ESPN (`summary?event=ID`, la misma fuente que `directo.py`)
   y, cuando el once está, escribe `datos_reales/alineacion_celta.json`. `diario.py` la publica como historia («Aliñación! 📋 O once do Celta para o partido…») en el modo rápido, una sola vez por partido.
-- **Diseño nuevo (`_alineacion_posiciones` en `generar_historia.py`):** el once por líneas: **PORTEIRO, DEFENSAS, CENTROCAMPISTAS, DIANTEIROS**, con la **cara** de cada jugador (de `assets/caras/`), su dorsal en una chapa y el apellido debajo
+- **Diseño nuevo (`_alineacion_posiciones` en `generar_historia.py`):** el once por líneas (portero, defensas, centrocampistas, delanteros; sin rótulos, se sobreentiende), con la **cara** de cada jugador (de `assets/caras/`), su dorsal en una chapa y el apellido debajo
   («H. Álvarez» si hay dos con el mismo apellido). Sin foto sale el dorsal en el círculo. Los suplentes, en una línea abajo. El crédito de las fotos se añade solo al texto. Vale también para Europa League y Copa (usan su tema).
   Las alineaciones antiguas (JSON sin `grupos`) siguen saliendo con el diseño de lista de siempre.
 - **Cómo decide la posición de cada jugador** (por este orden): 1.º la abreviatura de ESPN (G, CD-L, LB, DM, AM, F…); 2.º la formación (4-2-3-1) y el lugar de cada titular; 3.º la posición de `cumpleanos.json`.
@@ -15,6 +147,11 @@ Descubre las noticias del club, genera las historias y las publica en Instagram 
   Qué mirar: `datos_reales/alineacion_log.txt` en el artifact «historias» (dice si ESPN no traía el once). Prueba sin internet: `python alineacion.py --desde fixtures/espn_alineacion_EJEMPLO.json --ahora 2026-11-22T18:30:00`.
 - **Reserva con besoccer: todavía NO funciona.** Si ESPN no da el once, a 40-60 min del partido se guarda la página de besoccer en `datos_reales/alineacion_besoccer_RAW.html` (la dirección `.../equipo/partidos/rc-celta` es una suposición) pero NO se interpreta:
   hace falta una copia real de la página de alineaciones para escribir el lector. Mientras tanto, la alineación solo sale si ESPN la trae.
+- **Cabecera compacta en la alineación:** título más pequeño, una sola fila con los dos escudos y el logo de la competición, y la fecha con el estadio en una píldora. Así las caras salen ~40 % más grandes que en la primera versión de la v85.
+  Si algún día quieres caras todavía mayores, poner `"sin_suplentes": true` en el JSON de la alineación quita la línea de suplentes (o cambiar `datos.get("sin_suplentes")` en `_alineacion_posiciones` para que sea siempre así).
+- **Fondo de la alineación:** foto de Balaídos (`assets/fondos/fondo_alineacion_balaidos.jpg`, elegida por la peña) para todas las alineaciones, menos las de Europa League, que siguen con su fondo europeo. Se elige en `foto_especial()` de `generar.py`.
+- **Pronóstico da peña con hueco para la encuesta de Google:** diseño más compacto (escudos y títulos más pequeños, sin los círculos 1·X·2) y «Vota na enquisa!» con unas flechas; debajo queda LIBRE (aprox. y 1170-1580 de 1920) el espacio para que pongas tú la pegatina de enlace de la encuesta al subir la historia. El texto sugerido lo recuerda. Instagram no permite poner pegatinas de enlace desde el programa.
+- **El pronóstico NO se publica solo en Instagram** (aunque la publicación automática esté activada): va solo a Telegram, para que pongas tú la pegatina de la encuesta en el hueco libre.
 - Se añade `alineacion.py` a las fuentes del modo rápido y `alineacion-` a las historias del modo rápido (`diario.py`). `diario.yml` no cambia.
 
 ## Novedades v84
@@ -494,7 +631,7 @@ El texto se ajusta solo si hay nombres largos o más jugadores de lo normal.
 | Jueves | Noticia del día | AS Celtas |
 | Viernes | Cuenta atrás / previa | Convocatoria |
 | Sábado | Cumpleaños o goleadores | Contenido de peña (viaje, merchandising, socios) |
-| Domingo | Entradas / abonos o peña | Resumen de la semana |
+| Domingo | Entradas / abonos o peña | Contenido de peña o adelanto de la semana |
 
 En día de partido: cuenta atrás, alineación una hora antes y resultado al terminar. Si el Celta juega en Balaídos,
 además, por la mañana, la previa en la Cafetería Kiev (dos horas antes del comienzo).

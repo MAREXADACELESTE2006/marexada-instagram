@@ -1021,9 +1021,14 @@ def _dias_baixa(iso, hoy_iso):
     try:
         a, b = datetime.date.fromisoformat(iso), datetime.date.fromisoformat(hoy_iso)
         n = (b - a).days
-        return f"{n} día{'s' if n != 1 else ''}" if n >= 0 else ""
+        if n == 0:
+            return "hoxe"                                  # v101: lesionado hoy (antes «0 días»)
+        return f"{n} día{'s' if n != 1 else ''}" if n > 0 else ""
     except Exception:
         return ""
+
+
+VERDE_ALTA = (72, 214, 128)          # v101: color del alta en el parte médico
 
 
 def partemedico(datos):
@@ -1047,16 +1052,39 @@ def partemedico(datos):
     y0, ph = 506, 168
     for i, x in enumerate(les):
         y = y0 + i * ph
+        alta = bool(x.get("alta"))                                                       # v101: de alta -> check verde y «ALTA» en vez de la cruz roja y «DENDE»
+        acento = VERDE_ALTA if alta else AZUL
         cap = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         cd = ImageDraw.Draw(cap)
-        cd.rounded_rectangle([40, y, W - 40, y + ph - 10], 14, fill=(255, 255, 255, 30))
-        cd.rounded_rectangle([40, y, 50, y + ph - 10], 5, fill=AZUL + (255,))        # barra de acento a la izquierda
+        cd.rounded_rectangle([40, y, W - 40, y + ph - 10], 14, fill=(VERDE_ALTA + (46,)) if alta else (255, 255, 255, 30))
+        cd.rounded_rectangle([40, y, 50, y + ph - 10], 5, fill=acento + (255,))        # barra de acento a la izquierda
         img.paste(cap, (0, 0), cap)
         d = ImageDraw.Draw(img)
-        cx, cy = 108, y + (ph - 10) // 2          # cruz médica en un círculo blanco
-        d.ellipse([cx - 36, cy - 36, cx + 36, cy + 36], fill=WHITE)
-        d.rectangle([cx - 8, cy - 24, cx + 8, cy + 24], fill=(208, 40, 52))
-        d.rectangle([cx - 24, cy - 8, cx + 24, cy + 8], fill=(208, 40, 52))
+        cx, cy = 108, y + (ph - 10) // 2
+        try:                                      # v102: foto del jugador (Celta y Celta Fortuna) si la hay; con duda no se adivina
+            import caras
+            foto = caras.buscar(x["nombre"], plantilla=True)
+        except Exception:
+            foto = None
+        if foto:                                  # cara en círculo + insignia pequeña (cruz roja = baja, check verde = alta) abajo a la derecha
+            _avatar(img, foto, cx, cy, 52)
+            d = ImageDraw.Draw(img)
+            bx, by = cx + 38, cy + 38
+            d.ellipse([bx - 22, by - 22, bx + 22, by + 22], fill=WHITE)
+            if alta:
+                d.ellipse([bx - 18, by - 18, bx + 18, by + 18], fill=(24, 160, 88))
+                d.line([(bx - 9, by + 1), (bx - 3, by + 8), (bx + 10, by - 7)], fill=WHITE, width=6, joint="curve")
+            else:
+                d.ellipse([bx - 18, by - 18, bx + 18, by + 18], fill=(208, 40, 52))
+                d.rectangle([bx - 4, by - 12, bx + 4, by + 12], fill=WHITE)
+                d.rectangle([bx - 12, by - 4, bx + 12, by + 4], fill=WHITE)
+        else:
+            d.ellipse([cx - 36, cy - 36, cx + 36, cy + 36], fill=WHITE)
+            if alta:                              # check verde en un círculo blanco
+                d.line([(cx - 20, cy + 2), (cx - 7, cy + 16), (cx + 21, cy - 15)], fill=(24, 160, 88), width=11, joint="curve")
+            else:                                 # cruz médica en un círculo blanco
+                d.rectangle([cx - 8, cy - 24, cx + 8, cy + 24], fill=(208, 40, 52))
+                d.rectangle([cx - 24, cy - 8, cx + 24, cy + 8], fill=(208, 40, 52))
         d.text((175, y + 8), x["nombre"], font=fit(d, x["nombre"], 38, 600), fill=WHITE)
         fd = font_m(27)
         yy = y + 58
@@ -1064,12 +1092,20 @@ def partemedico(datos):
             d.text((175, yy), l, font=fd, fill=(214, 228, 246))
             yy += 31
         if x.get("observaciones") and yy + 28 < y + ph - 10:
-            d.text((175, yy + 2), x["observaciones"], font=fit(d, x["observaciones"], 22, 640, 18), fill=AZUL)
-        center(d, y + 26, "DENDE", font(22), fill=AZUL, x=915)
-        center(d, y + 54, _fecha_corta(x.get("fecha")), font(30), fill=WHITE, x=915)
-        baixa = _dias_baixa(x.get("fecha"), datos.get("hoy") or "")
-        if baixa:
-            center(d, y + 100, baixa, font_m(24), fill=(200, 218, 240), x=915)
+            d.text((175, yy + 2), x["observaciones"], font=fit(d, x["observaciones"], 22, 640, 18), fill=acento)
+        if alta:
+            center(d, y + 26, "ALTA", font(22), fill=VERDE_ALTA, x=915)
+            fa = x.get("fecha_alta")
+            center(d, y + 54, _fecha_corta(fa) if fa else "MÉDICA", font(30), fill=WHITE, x=915)
+            baixa = _dias_baixa(x.get("fecha"), fa or datos.get("hoy") or "")
+            if baixa:
+                center(d, y + 100, "tras " + baixa, font_m(24), fill=(200, 218, 240), x=915)
+        else:
+            center(d, y + 26, "DENDE", font(22), fill=AZUL, x=915)
+            center(d, y + 54, _fecha_corta(x.get("fecha")) or "—", font(30), fill=WHITE, x=915)          # v101: sin fecha de lesión -> «—»
+            baixa = _dias_baixa(x.get("fecha"), datos.get("hoy") or "")
+            if baixa:
+                center(d, y + 100, baixa, font_m(24), fill=(200, 218, 240), x=915)
     pie(img, d)
     return img
 

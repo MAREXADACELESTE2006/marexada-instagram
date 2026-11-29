@@ -111,5 +111,32 @@
   "id": "17897386380434573",
   "creada": "2026-11-28T23:34:44.191983+01:00",
   "publicada": "2026-11-28T23:34:58.937660+01:00"
+ },
+ {
+  "clave": "previa-Dom 29/11 · 18:30",
+  "nombre": "previa-dom-29-11-18-30-1795921739.jpg",
+  "sha": "6f9e86d66eb0bc05984218a617c35d00fc76c39e",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/previa-dom-29-11-18-30-1795921739.jpg",
+  "texto": "Hoxe hai previa na nosa sede, a Cafetería Kiev, ás 16:30 h! Veña tomar algo antes do Celta - Villarreal 🍻 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-11-29T04:08:59.086150+01:00",
+  "hasta": "2026-11-29T23:59:00+01:00",
+  "estado": "publicada",
+  "intentos": 0,
+  "id": "17965292337000514",
+  "creada": "2026-11-29T04:09:00.841289+01:00",
+  "publicada": "2026-11-29T04:09:17.060570+01:00"
+ },
+ {
+  "clave": "proximo-fortuna-Lun 30/11 · 20:30",
+  "nombre": "proximo-fortuna-lun-30-11-20-30-1795921740.jpg",
+  "sha": "834edc32cf9c625419dbe615c14c169c99835816",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-fortuna-lun-30-11-20-30-1795921740.jpg",
+  "texto": "Mañá xogamos! Real Oviedo - RC Celta Fortuna, Lun 30/11 · 20:30. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-11-29T10:00:00+01:00",
+  "hasta": "2026-11-29T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-11-29T04:09:02.458139+01:00"
  }
 ]

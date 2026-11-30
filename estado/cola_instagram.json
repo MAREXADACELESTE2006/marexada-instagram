@@ -42,20 +42,6 @@
   "publicada": "2026-11-29T16:00:13.322819+01:00"
  },
  {
-  "clave": "alineacion-celta-2026-11-29-401882795",
-  "nombre": "alineacion-celta-2026-11-29-401882795-1795969861.jpg",
-  "sha": "8fab7843173b2f66d0e32f7abca2bb9f82b5d309",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/alineacion-celta-2026-11-29-401882795-1795969861.jpg",
-  "texto": "Aliñación! 📋 O once do Celta para o partido: Celta - Villarreal. Forza Celta! 💙 #RCCelta #Celta #MarexadaCeleste 📸 Fotos: Web oficial do RC Celta (@rccelta)",
-  "desde": "2026-11-29T17:31:01.514458+01:00",
-  "hasta": "2026-11-29T19:01:01.514458+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "18014420756988513",
-  "creada": "2026-11-29T17:31:03.078964+01:00",
-  "publicada": "2026-11-29T17:31:15.297554+01:00"
- },
- {
   "clave": "gol-celta-2026-11-29-401882795-2-1-1-ferran-jutgla",
   "nombre": "gol-celta-2026-11-29-401882795-2-1-1-ferran-jutgla-1795975651.jpg",
   "sha": "b82cc71a22da0d326feee641c9697429631dbf0f",
@@ -120,10 +106,11 @@
   "texto": "Así está a clasificación de LaLiga tras a xornada 14. 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-11-30T19:00:00+01:00",
   "hasta": "2026-11-30T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-11-30T04:37:29.738681+01:00"
+  "id": "18103784141452303",
+  "creada": "2026-11-30T04:37:29.738681+01:00",
+  "publicada": "2026-11-30T19:01:42.292557+01:00"
  },
  {
   "clave": "clasificacion-baloncesto-fem-Xornada 9",

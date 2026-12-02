@@ -91,10 +91,11 @@
   "texto": "Hoxe xogamos! Arosa - Celta, Mér 02/12 · 21:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-02T10:00:00+01:00",
   "hasta": "2026-12-02T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-02T02:06:44.861558+01:00"
+  "id": "17938116432142729",
+  "creada": "2026-12-02T02:06:44.861558+01:00",
+  "publicada": "2026-12-02T10:01:50.006659+01:00"
  },
  {
   "clave": "almanaque-2026-12-02-1",

@@ -134,10 +134,11 @@
   "texto": "⏰ Non o deixes para o final! A pre-reserva de entradas para ¡Próxima parada: Cornellà! Ya a la venta las entradas para el Espanyol - Celta remata ás 12:00 h do 03/12 no Portal do Celtista. Se non che toca polo club, ponte en contacto connosco ata o venres 04/12: WhatsApp 623 785 395. https://rccelta.es/club/actualidad/proxima-parada-cornella-xa-a-venda-as-entradas-para-o-espanyol-celta/ #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-03T10:00:00+01:00",
   "hasta": "2026-12-03T12:00:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-03T07:10:52.869697+01:00"
+  "id": "17996813493114456",
+  "creada": "2026-12-03T07:10:52.869697+01:00",
+  "publicada": "2026-12-03T10:01:29.157816+01:00"
  },
  {
   "clave": "entradas-ultimas-proxima-parada-cornella-ya-a-la-venta-las-entradas-para-el-espanyol-celta",
@@ -147,9 +148,10 @@
   "texto": "⏰ Non o deixes para o final! A pre-reserva de entradas para ¡Próxima parada: Cornellà! Ya a la venta las entradas para el Espanyol - Celta remata ás 12:00 h do 03/12 no Portal do Celtista. Se non che toca polo club, ponte en contacto connosco ata o venres 04/12: WhatsApp 623 785 395. https://rccelta.es/club/actualidad/proxima-parada-cornella-ya-a-la-venta-las-entradas-para-el-espanyol-celta/ #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-03T10:00:00+01:00",
   "hasta": "2026-12-03T12:00:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-03T07:10:54.874824+01:00"
+  "id": "17913847506669336",
+  "creada": "2026-12-03T07:10:54.874824+01:00",
+  "publicada": "2026-12-03T10:01:41.569500+01:00"
  }
 ]

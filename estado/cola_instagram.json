@@ -1,19 +1,5 @@
 [
  {
-  "clave": "partemedico-fortuna-4445720275-1",
-  "nombre": "partemedico-fortuna-4445720275-1-1796278248.jpg",
-  "sha": "47aa05d7913e11b8b5c4a449f0a76564998b5bbe",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/partemedico-fortuna-4445720275-1-1796278248.jpg",
-  "texto": "Parte médico do Celta Fortuna: 4 xogadores en baixa. Stefan Bajčetić, Pablo Gavián, Bernard Somuah, Anthony Khayat. Moito ánimo e pronta recuperación! 💙 #RCCelta #Celta #MarexadaCeleste",
-  "desde": "2026-12-03T07:10:48.856376+01:00",
-  "hasta": "2026-12-03T23:59:00+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "18083111783757134",
-  "creada": "2026-12-03T07:10:50.953596+01:00",
-  "publicada": "2026-12-03T07:11:15.876396+01:00"
- },
- {
   "clave": "proximo-celta-Sáb 05/12 · 21:00",
   "nombre": "proximo-celta-s-b-05-12-21-00-1796378633.jpg",
   "sha": "b36d86cce6b3db56c5176c01cb3932008ccfd272",
@@ -111,5 +97,57 @@
   "id": "18128331821021711",
   "creada": "2026-12-04T16:21:21.095095+01:00",
   "publicada": "2026-12-04T16:21:33.692989+01:00"
+ },
+ {
+  "clave": "proximo-celta-hoxe-Sáb 05/12 · 21:00",
+  "nombre": "proximo-celta-hoxe-s-b-05-12-21-00-1796426941.jpg",
+  "sha": "cfde267903097a03cf85c944777e14927358f0a4",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-celta-hoxe-s-b-05-12-21-00-1796426941.jpg",
+  "texto": "Hoxe xogamos! Barcelona - Celta, Sáb 05/12 · 21:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-05T10:00:00+01:00",
+  "hasta": "2026-12-05T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-05T00:29:03.023563+01:00"
+ },
+ {
+  "clave": "proximo-fortuna-Dom 06/12 · 14:00",
+  "nombre": "proximo-fortuna-dom-06-12-14-00-1796426943.jpg",
+  "sha": "c06f72a7b211c2510912c50058c959c9c5df169a",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-fortuna-dom-06-12-14-00-1796426943.jpg",
+  "texto": "Mañá xogamos! RC Celta Fortuna - Mallorca, Dom 06/12 · 14:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-05T10:00:00+01:00",
+  "hasta": "2026-12-05T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-05T00:29:04.603358+01:00"
+ },
+ {
+  "clave": "proximo-as-celtas-fem-hoxe-Sáb 05/12 · 16:45",
+  "nombre": "proximo-as-celtas-fem-hoxe-s-b-05-12-16-45-1796426944.jpg",
+  "sha": "790c844443b4d3e2a41a09b4533914c4d681b05d",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-as-celtas-fem-hoxe-s-b-05-12-16-45-1796426944.jpg",
+  "texto": "Hoxe xogamos! Burgos CF - AS Celtas, Sáb 05/12 · 16:45. Forza! 💙 #ASCeltas #MarexadaCeleste",
+  "desde": "2026-12-05T10:00:00+01:00",
+  "hasta": "2026-12-05T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-05T00:29:06.399075+01:00"
+ },
+ {
+  "clave": "proximo-baloncesto-fem-hoxe-Sáb 05/12 · 16:30",
+  "nombre": "proximo-baloncesto-fem-hoxe-s-b-05-12-16-30-1796426946.jpg",
+  "sha": "808790f8a390c5fa827ddc720e04f5f87f8ad61a",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-baloncesto-fem-hoxe-s-b-05-12-16-30-1796426946.jpg",
+  "texto": "Hoxe xogamos! Celta Femxa Zorka - Azulmarino Mallorca Palma, Sáb 05/12 · 16:30. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
+  "desde": "2026-12-05T10:00:00+01:00",
+  "hasta": "2026-12-05T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-05T00:29:08.418770+01:00"
  }
 ]

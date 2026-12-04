@@ -40,5 +40,61 @@
   "id": "17913847506669336",
   "creada": "2026-12-03T07:10:54.874824+01:00",
   "publicada": "2026-12-03T10:01:41.569500+01:00"
+ },
+ {
+  "clave": "proximo-celta-Sáb 05/12 · 21:00",
+  "nombre": "proximo-celta-s-b-05-12-21-00-1796378633.jpg",
+  "sha": "b36d86cce6b3db56c5176c01cb3932008ccfd272",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-celta-s-b-05-12-21-00-1796378633.jpg",
+  "texto": "Mañá xogamos! Barcelona - Celta, Sáb 05/12 · 21:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-04T11:03:53.434382+01:00",
+  "hasta": "2026-12-04T23:59:00+01:00",
+  "estado": "publicada",
+  "intentos": 0,
+  "id": "18149002960593178",
+  "creada": "2026-12-04T11:03:54.954561+01:00",
+  "publicada": "2026-12-04T11:04:17.329647+01:00"
+ },
+ {
+  "clave": "proximo-as-celtas-fem-Sáb 05/12 · 16:45",
+  "nombre": "proximo-as-celtas-fem-s-b-05-12-16-45-1796378634.jpg",
+  "sha": "d0b9886807ad73a8fe1857ca39bea54d51131632",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-as-celtas-fem-s-b-05-12-16-45-1796378634.jpg",
+  "texto": "Mañá xogamos! Burgos CF - AS Celtas, Sáb 05/12 · 16:45. Forza! 💙 #ASCeltas #MarexadaCeleste",
+  "desde": "2026-12-04T11:03:54.954964+01:00",
+  "hasta": "2026-12-04T23:59:00+01:00",
+  "estado": "publicada",
+  "intentos": 0,
+  "id": "18068117714521388",
+  "creada": "2026-12-04T11:03:56.513742+01:00",
+  "publicada": "2026-12-04T11:04:26.625384+01:00"
+ },
+ {
+  "clave": "proximo-baloncesto-fem-Sáb 05/12 · 16:30",
+  "nombre": "proximo-baloncesto-fem-s-b-05-12-16-30-1796378636.jpg",
+  "sha": "90cb4b47bb26743bc2ea33175d9d521aa38fe22d",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-baloncesto-fem-s-b-05-12-16-30-1796378636.jpg",
+  "texto": "Mañá xogamos! Celta Femxa Zorka - Azulmarino Mallorca Palma, Sáb 05/12 · 16:30. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
+  "desde": "2026-12-04T11:03:56.514147+01:00",
+  "hasta": "2026-12-04T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 1,
+  "id": null,
+  "creada": "2026-12-04T11:03:58.049769+01:00",
+  "ultimo_error": "Instagram: Media ID is not available (código 9007/2207027)"
+ },
+ {
+  "clave": "partemedico-celta-a6fbb9710f-1",
+  "nombre": "partemedico-celta-a6fbb9710f-1-1796378638.jpg",
+  "sha": "9425c6ea2aff2f624a8c9c9915caf23f187c4494",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/partemedico-celta-a6fbb9710f-1-1796378638.jpg",
+  "texto": "Parte médico do Celta: 2 xogadores en baixa. Hugo González, Miguel Román. Moito ánimo e pronta recuperación! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-04T11:03:58.050227+01:00",
+  "hasta": "2026-12-04T23:59:00+01:00",
+  "estado": "publicada",
+  "intentos": 0,
+  "id": "17914480287306178",
+  "creada": "2026-12-04T11:03:59.573955+01:00",
+  "publicada": "2026-12-04T11:04:37.827328+01:00"
  }
 ]

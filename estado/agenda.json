@@ -37,6 +37,11 @@
    "hora": "21:00"
   },
   {
+   "equipo": "celta",
+   "fecha": "2026-12-10",
+   "hora": "18:45"
+  },
+  {
    "equipo": "fortuna",
    "fecha": "2026-11-30",
    "hora": null

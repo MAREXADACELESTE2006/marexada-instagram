@@ -77,11 +77,12 @@
   "texto": "Así está a clasificación de LaLiga Hypermotion (Celta Fortuna) tras a xornada 17. 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-08T19:00:00+01:00",
   "hasta": "2026-12-08T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 1,
-  "id": null,
+  "id": "18583017211075005",
   "creada": "2026-12-08T06:21:57.326571+01:00",
-  "ultimo_error": "Instagram: The requested resource does not exist (código 24/2207006)"
+  "ultimo_error": "Instagram: The requested resource does not exist (código 24/2207006)",
+  "publicada": "2026-12-08T19:05:45.725710+01:00"
  },
  {
   "clave": "partemedico-celta-8df4c2a302-1",

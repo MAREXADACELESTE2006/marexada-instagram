@@ -78,9 +78,10 @@
   "desde": "2026-12-08T19:00:00+01:00",
   "hasta": "2026-12-08T23:59:00+01:00",
   "estado": "pendiente",
-  "intentos": 0,
+  "intentos": 1,
   "id": null,
-  "creada": "2026-12-08T06:21:57.326571+01:00"
+  "creada": "2026-12-08T06:21:57.326571+01:00",
+  "ultimo_error": "Instagram: The requested resource does not exist (código 24/2207006)"
  },
  {
   "clave": "partemedico-celta-8df4c2a302-1",

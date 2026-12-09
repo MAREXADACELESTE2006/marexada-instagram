@@ -50,10 +50,11 @@
   "texto": "Mañá xogamos! Marseille - Celta, Xov 10/12 · 18:45. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-09T10:00:00+01:00",
   "hasta": "2026-12-09T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-09T03:04:03.076218+01:00"
+  "id": "18119037074167568",
+  "creada": "2026-12-09T03:04:03.076218+01:00",
+  "publicada": "2026-12-09T10:02:11.980221+01:00"
  },
  {
   "clave": "proximo-baloncesto-fem-hoxe-Mér 09/12 · 21:00",
@@ -63,10 +64,11 @@
   "texto": "Hoxe xogamos! Movistar Estudiantes - Celta Femxa Zorka, Mér 09/12 · 21:00. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
   "desde": "2026-12-09T10:00:00+01:00",
   "hasta": "2026-12-09T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-09T03:04:05.487553+01:00"
+  "id": "18355770256268348",
+  "creada": "2026-12-09T03:04:05.487553+01:00",
+  "publicada": "2026-12-09T10:02:24.689934+01:00"
  },
  {
   "clave": "almanaque-2026-12-09-1",

@@ -92,10 +92,11 @@
   "texto": "TESOUROS CELESTES (2/3): 23 anos do triunfo do Celta en San Siro: Milan 1-2 Celta 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-09T19:02:00+01:00",
   "hasta": "2026-12-09T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-09T03:04:10.650331+01:00"
+  "id": "18122093459274724",
+  "creada": "2026-12-09T03:04:10.650331+01:00",
+  "publicada": "2026-12-09T19:06:07.655485+01:00"
  },
  {
   "clave": "almanaque-2026-12-09-3",
@@ -105,9 +106,10 @@
   "texto": "TESOUROS CELESTES (3/3): 23 anos do triunfo do Celta en San Siro: Milan 1-2 Celta 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-09T19:04:00+01:00",
   "hasta": "2026-12-09T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-09T03:04:13.265000+01:00"
+  "id": "18085748642363128",
+  "creada": "2026-12-09T03:04:13.265000+01:00",
+  "publicada": "2026-12-09T19:06:21.631568+01:00"
  }
 ]

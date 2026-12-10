@@ -3,6 +3,11 @@
  "partidos": [
   {
    "equipo": "as_celtas_fem",
+   "fecha": "2026-12-05",
+   "hora": null
+  },
+  {
+   "equipo": "as_celtas_fem",
    "fecha": "2026-12-13",
    "hora": "12:00"
   },

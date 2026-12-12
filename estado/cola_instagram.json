@@ -54,5 +54,44 @@
   "id": "18083176478571440",
   "creada": "2026-12-11T23:50:28.425288+01:00",
   "publicada": "2026-12-11T23:50:40.588683+01:00"
+ },
+ {
+  "clave": "proximo-fortuna-hoxe-Sáb 12/12 · 21:00",
+  "nombre": "proximo-fortuna-hoxe-s-b-12-12-21-00-1797063846.jpg",
+  "sha": "cc0c925ad05c244abc83b4dcd4fc9c54971dc0c5",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-fortuna-hoxe-s-b-12-12-21-00-1797063846.jpg",
+  "texto": "Hoxe xogamos! Las Palmas - RC Celta Fortuna, Sáb 12/12 · 21:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-12T10:00:00+01:00",
+  "hasta": "2026-12-12T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-12T09:24:08.697201+01:00"
+ },
+ {
+  "clave": "proximo-as-celtas-fem-Dom 13/12 · 12:00",
+  "nombre": "proximo-as-celtas-fem-dom-13-12-12-00-1797063848.jpg",
+  "sha": "35382cc24b2ef852857f879f1baf9484d333a022",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-as-celtas-fem-dom-13-12-12-00-1797063848.jpg",
+  "texto": "Mañá xogamos! AS Celtas - Club Bizkerre, Dom 13/12 · 12:00. Forza! 💙 #ASCeltas #MarexadaCeleste",
+  "desde": "2026-12-12T10:00:00+01:00",
+  "hasta": "2026-12-12T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-12T09:24:10.291703+01:00"
+ },
+ {
+  "clave": "proximo-baloncesto-fem-Dom 13/12 · 12:30",
+  "nombre": "proximo-baloncesto-fem-dom-13-12-12-30-1797063850.jpg",
+  "sha": "dc07ec455d6cc5b5d431891107dae9402b36d12a",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-baloncesto-fem-dom-13-12-12-30-1797063850.jpg",
+  "texto": "Mañá xogamos! Celta Femxa Zorka - Spar Girona, Dom 13/12 · 12:30. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
+  "desde": "2026-12-12T10:00:00+01:00",
+  "hasta": "2026-12-12T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-12T09:24:12.305670+01:00"
  }
 ]

@@ -84,20 +84,6 @@
   "publicada": "2026-12-12T20:25:45.288830+01:00"
  },
  {
-  "clave": "inicio-fortuna-2026-12-12-401883301",
-  "nombre": "inicio-fortuna-2026-12-12-401883301-1797105961.jpg",
-  "sha": "5961579faeb4f6a1b408a7861b3131e896aebd9e",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/inicio-fortuna-2026-12-12-401883301-1797105961.jpg",
-  "texto": "Comeza o partido! Las Palmas - RC Celta Fortuna. Forza Celta Fortuna! 💙 #RCCelta #Celta #MarexadaCeleste",
-  "desde": "2026-12-12T21:06:01.566014+01:00",
-  "hasta": "2026-12-12T21:51:01.566014+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "18043637636894803",
-  "creada": "2026-12-12T21:06:03.393822+01:00",
-  "publicada": "2026-12-12T21:06:19.485023+01:00"
- },
- {
   "clave": "descanso-fortuna-2026-12-12-401883301",
   "nombre": "descanso-fortuna-2026-12-12-401883301-1797108640.jpg",
   "sha": "da4926819473ebd396858c64653c69e24b290e90",
@@ -239,5 +225,33 @@
   "creada": "2026-12-13T14:25:48.108409+01:00",
   "grupo": "final-baloncesto-fem",
   "publicada": "2026-12-13T14:26:04.826109+01:00"
+ },
+ {
+  "clave": "partemedico-celta-ae867e49a3-1",
+  "nombre": "partemedico-celta-ae867e49a3-1-1797195159.jpg",
+  "sha": "4222eb696017b894c7f90de1875d0eae7597802d",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/partemedico-celta-ae867e49a3-1-1797195159.jpg",
+  "texto": "Parte médico do Celta: 3 xogadores en baixa. Iago Aspas, Sebastián Cáceres, Álvaro Núñez. ✅ Recibe a alta: Miguel Román. Moito ánimo e pronta recuperación! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-13T21:52:39.602221+01:00",
+  "hasta": "2026-12-13T23:59:00+01:00",
+  "estado": "publicada",
+  "intentos": 0,
+  "id": "18119183273134115",
+  "creada": "2026-12-13T21:52:41.780368+01:00",
+  "publicada": "2026-12-13T21:52:58.008065+01:00"
+ },
+ {
+  "clave": "partemedico-fortuna-5ba27e1db9-1",
+  "nombre": "partemedico-fortuna-5ba27e1db9-1-1797195161.jpg",
+  "sha": "5ee165c632a783e2c28ffcc447555f91c7734c56",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/partemedico-fortuna-5ba27e1db9-1-1797195161.jpg",
+  "texto": "Parte médico do Celta Fortuna: 5 xogadores en baixa. Seyni Ndiaye, Hugo Cuenca, Pablo Gavián, Bernard Somuah, Anthony Khayat. Moito ánimo e pronta recuperación! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-13T21:52:41.781314+01:00",
+  "hasta": "2026-12-13T23:59:00+01:00",
+  "estado": "publicada",
+  "intentos": 0,
+  "id": "18115144415631114",
+  "creada": "2026-12-13T21:52:43.457373+01:00",
+  "publicada": "2026-12-13T21:53:08.370761+01:00"
  }
 ]

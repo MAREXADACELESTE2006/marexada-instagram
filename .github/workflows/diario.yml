@@ -48,6 +48,10 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_SIMULACRO: ${{ vars.IG_SIMULACRO }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FEED_INSTAGRAM: ${{ vars.FEED_INSTAGRAM }}     # v106 (opcional): el feed está PARALIZADO; 1 = activarlo (solo historias si no existe)
+          FEED_TIPOS: ${{ vars.FEED_TIPOS }}             # v105 (opcional): qué sale en el feed; por defecto solo «resultado» (otros: convocatoria,partemedico)
+          FUENTE_FALLOS: ${{ vars.FUENTE_FALLOS }}       # v103 (opcional): fallos seguidos antes de avisar de una fuente caída (por defecto 3)
+          FUENTE_MINUTOS: ${{ vars.FUENTE_MINUTOS }}     # v103 (opcional): minutos mínimos caída antes de avisar (por defecto 60)
         run: python diario.py --modo "$MODO" ${{ (github.event_name == 'workflow_dispatch' && inputs.forzar) && '--forzar' || '' }}
       - name: Publicar en Instagram
         if: always()                   # también si diario.py avisa de un error: lo que ya estaba en cola sigue saliendo

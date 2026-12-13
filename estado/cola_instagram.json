@@ -148,10 +148,11 @@
   "texto": "Mañá xogamos! Espanyol - Celta, Lun 14/12 · 21:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-13T10:00:00+01:00",
   "hasta": "2026-12-13T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-13T07:36:06.806390+01:00"
+  "id": "18143282656729820",
+  "creada": "2026-12-13T07:36:06.806390+01:00",
+  "publicada": "2026-12-13T10:01:47.390628+01:00"
  },
  {
   "clave": "proximo-as-celtas-fem-hoxe-Dom 13/12 · 12:00",
@@ -161,10 +162,11 @@
   "texto": "Hoxe xogamos! AS Celtas - Club Bizkerre, Dom 13/12 · 12:00. Forza! 💙 #ASCeltas #MarexadaCeleste",
   "desde": "2026-12-13T10:00:00+01:00",
   "hasta": "2026-12-13T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-13T07:36:08.670538+01:00"
+  "id": "18108835226020099",
+  "creada": "2026-12-13T07:36:08.670538+01:00",
+  "publicada": "2026-12-13T10:01:58.797042+01:00"
  },
  {
   "clave": "proximo-baloncesto-fem-hoxe-Dom 13/12 · 12:30",
@@ -174,10 +176,11 @@
   "texto": "Hoxe xogamos! Celta Femxa Zorka - Spar Girona, Dom 13/12 · 12:30. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
   "desde": "2026-12-13T10:00:00+01:00",
   "hasta": "2026-12-13T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-13T07:36:10.670117+01:00"
+  "id": "18101307098470423",
+  "creada": "2026-12-13T07:36:10.670117+01:00",
+  "publicada": "2026-12-13T10:02:07.371789+01:00"
  },
  {
   "clave": "partemedico-fortuna-ee4ce6f879-1",

@@ -150,8 +150,18 @@ def leer_parte(html):
     return actualizado, lesionados
 
 
+def normalizar(t):
+    """v104: «Fiber tear  in the ADDUCTOR...» y «fiber tear in the adductor…» cuentan como lo mismo (mayúsculas, tildes, espacios, puntos)."""
+    import unicodedata
+    t = unicodedata.normalize("NFKD", (t or "").lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
 def firma(lesionados):
-    base = "|".join(f"{x['nombre']}~{x['fecha']}~{x['diagnostico']}" + ("~alta" if x.get("alta") else "") for x in lesionados)   # v101: cambia al darle el alta
+    """v104: solo cambia cuando hay una novedad de verdad: entra un jugador, cambia su diagnóstico o recibe el alta.
+    NO cambia si el club vuelve a publicar el mismo parte con otra fecha, en otro orden, con otra fecha de lesión o retocando
+    mayúsculas, tildes o puntos; ni cuando quita de la lista a un jugador que ya tenía el alta."""
+    base = "|".join(sorted(f"{normalizar(x['nombre'])}~{normalizar(x['diagnostico'])}" for x in lesionados if not x.get("alta")))
     return hashlib.sha1(base.encode("utf-8")).hexdigest()[:10]
 
 

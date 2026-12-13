@@ -33,6 +33,8 @@ COLA = os.path.join(BASE, "estado", "cola_instagram.json")
 GRAPH = os.environ.get("IG_GRAPH_URL") or "https://graph.facebook.com/v21.0"      # por si el token fuera de «inicio de sesión de Instagram»: https://graph.instagram.com/v21.0
 RAMA = "imagenes"
 MAX_INTENTOS = 3
+VIGILANCIA_TOKEN = os.path.join(BASE, "estado", "token_instagram.json")     # v103: comprobación automática del token
+AVISO_CADUCIDAD_DIAS = 10   # v103: avisar con esta antelación si Meta dice que el token o el acceso a los datos caducan
 CONSERVAR_DIAS = 1          # las imágenes ya publicadas o caducadas se borran de la rama «imagenes» un día después
 
 
@@ -136,7 +138,7 @@ def guardar_cola(cola):
     json.dump(cola, open(COLA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
-def encolar(clave, ruta_imagen, texto, desde, hasta, etiquetas=None, grupo=None):
+def encolar(clave, ruta_imagen, texto, desde, hasta, etiquetas=None, grupo=None, destino="historia"):
     """Sube la imagen y la apunta en la cola. desde/hasta: datetime con zona horaria. No hace nada si ya estaba en la cola.
     v99: grupo = «una sola historia por grupo» (p. ej. el final de un partido: el marcador y la crónica con goleadores llevan claves distintas
     y salían las dos). Si ya hay en la cola otra del mismo grupo (pendiente, publicada o simulada) de las últimas 30 h, esta no se encola."""
@@ -157,7 +159,8 @@ def encolar(clave, ruta_imagen, texto, desde, hasta, etiquetas=None, grupo=None)
         time.sleep(5)
         url, sha = subir_imagen(ruta_imagen, nombre)
     cola.append({"clave": clave, "nombre": nombre, "sha": sha, "url": url, "texto": texto, "desde": desde.isoformat(), "hasta": hasta.isoformat(),
-                 "estado": "pendiente", "intentos": 0, "id": None, "creada": ahora().isoformat(), **({"grupo": grupo} if grupo else {}), **({"etiquetas": list(etiquetas)} if etiquetas else {})})
+                 "estado": "pendiente", "intentos": 0, "id": None, "creada": ahora().isoformat(), **({"grupo": grupo} if grupo else {}), **({"etiquetas": list(etiquetas)} if etiquetas else {}),
+                 **({"destino": destino} if destino != "historia" else {})})      # v104: «feed» = publicación normal en el perfil (texto = pie)
     guardar_cola(cola)
     return True
 
@@ -193,6 +196,18 @@ def publicar_historia(url, etiquetas=None):
             avisar(f"⚠️ Instagram no aceptó la etiqueta {', '.join('@' + n for n in nombres)}: la historia sale sin etiquetar ({str(e)[:150]})")
     if cid is None:
         cid = _graph(f"{uid}/media", campos, post=True)["id"]
+    return _esperar_y_publicar(cid)
+
+
+def publicar_feed(url, pie):
+    """v104: publicación normal en el FEED (la cuadrícula del perfil): imagen 4:5 con su pie (texto y hashtags, hasta 2.200 caracteres)."""
+    uid = os.environ["IG_USER_ID"]
+    cid = _graph(f"{uid}/media", {"image_url": url, "caption": pie[:2200]}, post=True)["id"]
+    return _esperar_y_publicar(cid)
+
+
+def _esperar_y_publicar(cid):
+    uid = os.environ["IG_USER_ID"]
     for _ in range(30):
         s = _graph(cid, {"fields": "status_code"})
         if s.get("status_code") == "FINISHED":
@@ -246,15 +261,107 @@ def prueba():
 def comprobar():
     j = _graph(os.environ["IG_USER_ID"], {"fields": "username"})
     print(f"Conectado con @{j.get('username')} (id {j.get('id')}). Todo listo para publicar.")
+    try:                                                             # v103: y si Meta avisa de alguna caducidad cercana
+        for que, f in _caducidades():
+            print(f"OJO: {que} caduca el {f.strftime('%d/%m/%Y %H:%M')}.")
+    except Exception:
+        pass
+
+
+# ---------------------------------------------------------------- v103: vigilancia automática del token
+def _codigo_meta(err):
+    import re as _re
+    m = _re.search(r"código (\d+)", str(err))
+    return int(m.group(1)) if m else None
+
+
+def _caducidades():
+    """Lo que Meta dice del token (debug_token). Devuelve [(qué, fecha)] de lo que caduca pronto. Si Meta no lo da, lista vacía."""
+    token = os.environ["IG_TOKEN"]
+    q = urllib.parse.urlencode({"input_token": token, "access_token": token})
+    codigo, j = _peticion(f"{GRAPH}/debug_token?{q}")
+    d = (j or {}).get("data") or {}
+    if codigo >= 400 or not d:
+        return []
+    limite = ahora() + datetime.timedelta(days=AVISO_CADUCIDAD_DIAS)
+    out = []
+    for campo, que in (("expires_at", "el token"), ("data_access_expires_at", "el acceso a los datos")):
+        ts = d.get(campo) or 0
+        if ts:                                                       # 0 = no caduca nunca (lo normal con el token de la página)
+            f = datetime.datetime.fromtimestamp(ts, MADRID)
+            if f <= limite:
+                out.append((que, f))
+    return out
+
+
+def vigilar_token():
+    """Comprueba el token una vez al día (o en cada ejecución mientras esté roto) y avisa por Telegram SOLO cuando cambia algo:
+    deja de valer, va a caducar pronto o vuelve a funcionar. Devuelve False si el token no vale (entonces no se intenta publicar,
+    para no gastar los 3 intentos de cada historia: se quedan en cola hasta que se arregle o caduquen)."""
+    if not (os.environ.get("IG_USER_ID") and os.environ.get("IG_TOKEN")):
+        return True
+    reg = {}
+    try:
+        reg = json.load(open(VIGILANCIA_TOKEN, encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    hoy = ahora().date().isoformat()
+    if reg.get("estado") == "ok" and reg.get("comprobado") == hoy:
+        return True                                                  # ya comprobado hoy y estaba bien
+    try:
+        j = _graph(os.environ["IG_USER_ID"], {"fields": "username"})
+        cuenta = j.get("username")
+    except RuntimeError as e:
+        codigo = _codigo_meta(e)
+        if codigo not in (10, 102, 190) and not (codigo and 200 <= codigo < 300):   # red caída, Meta saturada (1, 2, 4, 17...): no es el token
+            print(f"aviso: no se pudo comprobar el token ({e})", file=sys.stderr)
+            return True
+        if reg.get("estado") != "roto":
+            if codigo in (10, 200) or 200 <= codigo < 300:
+                que = "falta un permiso o la página de Facebook ya no está vinculada a la cuenta de Instagram"
+            else:
+                que = "el token ya no vale (caducó, se cambió la contraseña de Facebook o se quitaron los permisos de la app)"
+            avisar(f"🔑❌ Instagram: {que}.\nLas historias NO se publican hasta arreglarlo (siguen llegando por Telegram).\n"
+                   f"Arreglo: INSTAGRAM.md, paso 3 → nuevo token de la página → GitHub, secreto IG_TOKEN.\nDetalle: {str(e)[:250]}")
+        reg.update({"estado": "roto", "comprobado": hoy, "error": str(e)[:300]})
+        _guardar_vigilancia(reg)
+        return False
+    if reg.get("estado") == "roto":
+        avisar(f"🔑✅ Instagram: el token vuelve a funcionar (@{cuenta}). Se publica de nuevo lo que siga en cola.")
+    try:
+        for que, f in _caducidades():
+            clave = f"aviso-{que}-{f.date().isoformat()}"
+            if clave not in reg.get("avisos", []):
+                dias = (f.date() - ahora().date()).days
+                avisar(f"🔑⏳ Instagram: según Meta, {que} caduca el {f.strftime('%d/%m/%Y')} "
+                       f"({'hoy' if dias <= 0 else f'en {dias} día' + ('s' if dias != 1 else '')}). "
+                       f"Renuévalo antes (INSTAGRAM.md, paso 3) para que las historias sigan saliendo.")
+                reg.setdefault("avisos", []).append(clave)
+    except Exception as e:                                           # esta parte es una ayuda: si falla, no pasa nada
+        print(f"aviso: no se pudo leer la caducidad del token ({e})", file=sys.stderr)
+    reg.update({"estado": "ok", "comprobado": hoy, "cuenta": cuenta})
+    reg.pop("error", None)
+    reg["avisos"] = reg.get("avisos", [])[-10:]
+    _guardar_vigilancia(reg)
+    return True
+
+
+def _guardar_vigilancia(reg):
+    os.makedirs(os.path.dirname(VIGILANCIA_TOKEN), exist_ok=True)
+    json.dump(reg, open(VIGILANCIA_TOKEN, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 def procesar():
+    simulacro = os.environ.get("IG_SIMULACRO") == "1"
+    pausa = os.environ.get("IG_PAUSA") == "1"
+    token_ok = True if (simulacro or pausa) else vigilar_token()    # v103: una vez al día, aunque no haya nada en cola
     cola = cargar_cola()
     if not cola:
         print("Instagram: cola vacía.")
         return 0
-    simulacro = os.environ.get("IG_SIMULACRO") == "1"
-    pausa = os.environ.get("IG_PAUSA") == "1"
+    if not token_ok:                                                 # v103: con el token roto no se gastan los intentos de cada historia
+        print("Instagram: el token no vale; lo pendiente se queda en cola.")
+        pausa = True
     t = ahora()
     publicadas = 0
     for it in sorted((i for i in cola if i["estado"] == "pendiente"), key=lambda i: i["desde"]):
@@ -271,13 +378,14 @@ def procesar():
         try:
             if simulacro:
                 it["estado"] = "simulada"
-                avisar(f"🧪 SIMULACRO (no publicado). Imagen: {it['url']}\n{it['texto']}")
+                avisar(f"🧪 SIMULACRO (no publicado{', FEED' if it.get('destino') == 'feed' else ''}). Imagen: {it['url']}\n{it['texto']}")
             else:
-                it["id"] = publicar_historia(it["url"], it.get("etiquetas"))
+                feed = it.get("destino") == "feed"
+                it["id"] = publicar_feed(it["url"], it["texto"]) if feed else publicar_historia(it["url"], it.get("etiquetas"))
                 it["estado"] = "publicada"
                 it["publicada"] = ahora().isoformat()
                 publicadas += 1
-                avisar(f"✅ Publicada en Instagram (historia): {it['texto']}")
+                avisar(f"✅ Publicada en Instagram ({'FEED' if feed else 'historia'}): {it['texto'][:600]}")
         except Exception as e:
             it["intentos"] += 1
             it["ultimo_error"] = str(e)[:300]

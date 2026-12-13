@@ -117,13 +117,13 @@ def fecha_de(d):
 # se muestran en el resumen pero no disparan por sí solos un mensaje de Telegram, y se reintentan solos en la siguiente ejecución.
 TEMPORAL = re.compile(r"HTTP Error (?:408|429|5\d\d)|Bad Gateway|Service Unavailable|Gateway Time-?out|no responde|timed out|Temporary failure", re.I)
 LEVES = []
-
-
+RESULTADO_FUENTES = {}          # v103: etiqueta -> (ok, motivo) de esta ejecución, para vigilar las fuentes caídas
 def correr(script, args, etiqueta, avisos):
     try:
         r = subprocess.run([sys.executable, os.path.join(BASE, script), *args], capture_output=True, text=True, timeout=240)
     except subprocess.TimeoutExpired:
         avisos.append(f"{etiqueta}: tardó demasiado y se cortó")
+        RESULTADO_FUENTES[etiqueta] = (False, "tardó demasiado y se cortó")
         return False
     if r.returncode != 0:
         ultima = ((r.stderr or r.stdout).strip().splitlines() or ["sin detalle"])[-1]
@@ -134,7 +134,70 @@ def correr(script, args, etiqueta, avisos):
             LEVES.append(f"{etiqueta}: la web no respondía ({'HTTP ' + codigo.group(1) if codigo else 'sin respuesta'}); se reintenta sola en la próxima ejecución")
         else:
             avisos.append(f"{etiqueta}: {ultima}")
+    RESULTADO_FUENTES[etiqueta] = (r.returncode == 0, "" if r.returncode == 0 else ultima[:200])
     return r.returncode == 0
+
+
+# ---------------------------------------------------------------- v103: aviso de fuente caída
+# Cada fuente (rccelta.es, besoccer, futbolme, BetExplorer, FEB, ESPN...) puede fallar de vez en cuando: eso ya sale en el resumen como
+# «fallo pasajero». Lo que interesa es enterarse cuando una fuente lleva un buen rato caída, porque sus historias dejan de salir.
+# Regla: si una fuente falla FUENTE_FALLOS veces SEGUIDAS y lleva al menos FUENTE_MINUTOS caída, llega UN solo aviso por Telegram.
+# Cuando vuelve a funcionar, llega otro: «✅ vuelve a funcionar». Entre medias, silencio (no un aviso en cada ejecución).
+VIGILANCIA_FUENTES = os.path.join(BASE, "estado", "fuentes.json")
+FUENTE_FALLOS = int(os.environ.get("FUENTE_FALLOS") or "3")
+FUENTE_MINUTOS = int(os.environ.get("FUENTE_MINUTOS") or "60")
+
+
+def _duracion(minutos):
+    h, m = divmod(int(minutos), 60)
+    if h >= 24:
+        return f"{h // 24} d {h % 24} h"
+    return f"{h} h {m:02d} min" if h else f"{m} min"
+
+
+def vigilar_fuentes(resultados, ahora=None):
+    """Actualiza estado/fuentes.json con el resultado de esta ejecución y devuelve los mensajes que hay que mandar por Telegram."""
+    ahora = ahora or datetime.datetime.now(MADRID)
+    reg = cargar(VIGILANCIA_FUENTES) or {}
+    mensajes = []
+    for etq, (ok, motivo) in resultados.items():
+        r = reg.get(etq) or {}
+        if ok:
+            if r.get("avisado"):
+                desde = datetime.datetime.fromisoformat(r["desde"])
+                mensajes.append(f"✅ Vuelve a funcionar: {etq} (estuvo caída {_duracion((ahora - desde).total_seconds() / 60)}). "
+                                f"Sus historias vuelven a salir solas.")
+            reg.pop(etq, None)
+            continue
+        if not r:
+            r = {"desde": ahora.isoformat(timespec="minutes"), "fallos": 0, "avisado": False}
+        r["fallos"] += 1
+        r["motivo"] = motivo
+        minutos = (ahora - datetime.datetime.fromisoformat(r["desde"])).total_seconds() / 60
+        if not r["avisado"] and r["fallos"] >= FUENTE_FALLOS and minutos >= FUENTE_MINUTOS:
+            desde = datetime.datetime.fromisoformat(r["desde"])
+            mensajes.append(f"⚠️ Fuente caída: {etq}. Lleva {r['fallos']} revisiones seguidas fallando "
+                            f"(desde el {desde.strftime('%d/%m a las %H:%M')}). Mientras siga así, sus historias no saldrán.\n"
+                            f"Último error: {motivo or 'sin detalle'}\nTe aviso cuando vuelva a funcionar.")
+            r["avisado"] = True
+        reg[etq] = r
+    os.makedirs(os.path.dirname(VIGILANCIA_FUENTES), exist_ok=True)
+    json.dump(reg, open(VIGILANCIA_FUENTES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return mensajes
+
+
+def telegram_texto(texto):
+    """Mensaje de texto suelto al chat de siempre. Devuelve True si salió."""
+    token, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat:
+        return False
+    try:
+        datos = urllib.parse.urlencode({"chat_id": chat, "text": texto[:4000]}).encode()
+        urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=datos), timeout=30).read()
+        return True
+    except Exception as e:
+        print(f"aviso: Telegram: {e}", file=sys.stderr)
+        return False
 
 
 def hay_partido_cerca(hoy):
@@ -515,6 +578,16 @@ def plan(hoy, datos, avisos):
             f"Así está a clasificación da Liga Femenina Endesa tras a {cb['jornada'].lower()}.{donde} 🏀 💙 {etiquetas('baloncesto-fem')}")
     # Parte médico: sale una historia cuando el parte cambia (entra o sale alguien, o cambia un diagnóstico).
     for nombre in ("celta", "fortuna"):
+        dec = None if DECISIONES_PARTE is None else DECISIONES_PARTE.get(nombre, {"modo": None})
+        if dec is not None and dec["modo"] is None:
+            continue                                                  # v105: el club solo lo volvió a publicar, sin novedades
+        if dec is not None and dec["modo"] == "altas":                # v105: lo único nuevo son altas -> una historia por jugador
+            quien = "do Celta Fortuna" if nombre == "fortuna" else "do Celta"
+            for fa in dec["altas"]:
+                al = datos.get(fa) or {}
+                add(f"alta-{nombre}-{fa[:-5].split('_', 2)[-1]}-{al.get('hoy')}", fa, "tarde", "cando o publique o club (ou a tarde)",
+                    f"✅ {al.get('nombre')} recibe a alta médica {quien}! De volta! 💪 Que ganas de velo de novo no campo 💙 {etiquetas(nombre)}")
+            continue
         for fichero in sorted(f for f in datos if re.fullmatch(rf"partemedico_{nombre}(_\d+)?\.json", f)):
             pm = datos[fichero]
             if not pm or not pm.get("firma"):
@@ -654,6 +727,146 @@ def telegram(historias, resumen, avisos, rapido=False, historias_x=None, enviada
     return True
 
 
+# ---------------------------------------------------------------- v104: publicaciones en el FEED de Instagram
+# Además de la historia, el resultado final, la convocatoria y el parte médico del PRIMER EQUIPO salen en el feed (la cuadrícula del
+# perfil), con un diseño 4:5 propio (feed.py) y un pie en galego con hashtags. El feed está paralizado salvo que la variable de GitHub FEED_INSTAGRAM valga 1.
+# Parte médico en el feed:
+#   * se compara con el último parte que vio el motor (estado/partemedico_feed.json);
+#   * si no hay novedades (el club solo lo volvió a publicar) -> no sale nada;
+#   * si entra un jugador o cambia un diagnóstico -> sale el parte completo;
+#   * si la ÚNICA novedad son altas -> sale solo la imagen de cada jugador que vuelve («DE VOLTA!»), sin el parte entero.
+FEED_EQUIPOS = ("celta",)
+# v105: por ahora en el feed SOLO el resultado final. Convocatoria y parte médico/altas están aparcados (el diseño nuevo del parte
+# y de las altas se usa en las HISTORIAS). Para reactivarlos: variable de GitHub FEED_TIPOS = resultado,convocatoria,partemedico
+FEED_TIPOS = {t.strip() for t in (os.environ.get("FEED_TIPOS") or "resultado").split(",") if t.strip()}
+DECISIONES_PARTE = None          # {equipo: {"modo": "completo"|"altas"|None, "altas": [ficheros alta_*.json]}}; None = sin comparar (modo prueba)
+PARTE_FEED = os.path.join(BASE, "estado", "partemedico_feed.json")
+
+
+def _jugadores_parte(datos, equipo):
+    out = []
+    for f in sorted(x for x in datos if re.fullmatch(rf"partemedico_{equipo}(_\d+)?\.json", x)):
+        out += (datos[f] or {}).get("lesionados") or []
+    return out
+
+
+def _foto_parte(lesionados):
+    import partemedico
+    return {partemedico.normalizar(x["nombre"]): {"nombre": x["nombre"], "diag": partemedico.normalizar(x.get("diagnostico")), "alta": bool(x.get("alta"))}
+            for x in lesionados}
+
+
+def migrar_parte(datos, estado, hoy):
+    """Primera vez con la v104: la firma del parte cambió de fórmula. Se apunta el parte actual como ya publicado para que no
+    vuelva a salir solo por haber actualizado el motor, y se guarda la foto del parte para comparar a partir de ahora."""
+    snap = cargar(PARTE_FEED)
+    if snap is not None:
+        return snap
+    snap = {}
+    for equipo in ("celta", "fortuna"):
+        for f in sorted(x for x in datos if re.fullmatch(rf"partemedico_{equipo}(_\d+)?\.json", x)):
+            pm = datos[f] or {}
+            if pm.get("firma"):
+                estado[f"partemedico-{equipo}-{pm['firma']}-{(pm.get('pagina') or '1/1').split('/')[0]}"] = hoy.isoformat()
+        les = _jugadores_parte(datos, equipo)
+        if les:
+            snap[equipo] = _foto_parte(les)
+    snap["_migrado"] = hoy.isoformat()
+    return snap
+
+
+def novedades_parte(datos, snap, d_datos, hoy):
+    """v105: compara el parte de hoy con el último que vio el motor (celta y fortuna). Devuelve (nueva foto, decisiones):
+    modo None = sin novedades (el club solo lo volvió a publicar) -> no sale nada; «completo» = entra alguien o cambia un diagnóstico;
+    «altas» = lo único nuevo son altas -> una imagen por jugador (se escriben como alta_<equipo>_<jugador>.json)."""
+    nuevo, decis = dict(snap), {}
+    for equipo in ("celta", "fortuna"):
+        les = _jugadores_parte(datos, equipo)
+        if not les:
+            continue                                                # hoy no se leyó el parte (modo rápido o web caída)
+        antes, ahora_p = snap.get(equipo), _foto_parte(les)
+        nuevo[equipo] = ahora_p
+        if antes is None:
+            decis[equipo] = {"modo": None}                          # primera vez: solo se guarda para comparar
+            continue
+        entran = [n for n, p in ahora_p.items() if not p["alta"] and (n not in antes or antes[n]["alta"] or antes[n]["diag"] != p["diag"])]
+        altas = [n for n, p in antes.items() if not p["alta"] and (n not in ahora_p or ahora_p[n]["alta"])]
+        modo, ficheros = ("completo" if entran else "altas" if altas else None), []
+        if modo == "altas":
+            for n in altas[:3]:
+                x = next((y for y in les if _foto_parte([y]).get(n)), None)          # sigue en la lista, marcado de alta
+                dato = {"tipo": "alta", "equipo": equipo, "hoy": hoy.isoformat(), "nombre": (x or {}).get("nombre") or antes[n]["nombre"],
+                        "diagnostico": (x or {}).get("diagnostico") or snap.get("_diag", {}).get(n) or "",
+                        "fecha_alta": (x or {}).get("fecha_alta") or hoy.isoformat()}
+                fichero = f"alta_{equipo}_{n.replace(' ', '-')}.json"
+                os.makedirs(d_datos, exist_ok=True)
+                json.dump(dato, open(os.path.join(d_datos, fichero), "w", encoding="utf-8"), ensure_ascii=False)
+                datos[fichero] = dato
+                ficheros.append(fichero)
+        nuevo.setdefault("_diag", {}).update({_foto_parte([y]).popitem()[0]: y.get("diagnostico") or "" for y in les if not y.get("alta")})
+        decis[equipo] = {"modo": modo, "altas": ficheros}
+    return nuevo, decis
+
+
+def planificar_feed(historias, datos, d_datos, hoy, estado, decis, avisos):
+    """Devuelve [(clave, ruta_json, ventana)] de lo que sale hoy en el feed (según FEED_TIPOS)."""
+    if os.environ.get("FEED_INSTAGRAM", "0") != "1":              # v106: el feed está PARALIZADO por defecto; se activa con FEED_INSTAGRAM = 1
+        return []
+    plan_feed, vistos = [], set()
+    for h in historias:
+        c = h["clave"]
+        if c.startswith("convocatoria-celta-") and "convocatoria" in FEED_TIPOS:
+            clave = "feed-" + c
+        elif grupo_final(c) == "final-celta" and "resultado" in FEED_TIPOS:
+            clave = f"feed-final-celta-{(datos.get(h['fichero']) or {}).get('_fecha') or hoy.isoformat()}"
+        else:
+            continue
+        if clave in estado or clave in vistos:
+            continue
+        vistos.add(clave)
+        desde, hasta = ventana_instagram(h)
+        plan_feed.append((clave, os.path.join(d_datos, h["fichero"]), (desde, max(hasta, desde + datetime.timedelta(hours=12)))))
+    if "partemedico" in FEED_TIPOS and decis:                                # aparcado: ver FEED_TIPOS
+        ahora = datetime.datetime.now(MADRID)
+        for equipo in FEED_EQUIPOS:
+            dec = decis.get(equipo) or {}
+            ventana = (ahora, ahora + datetime.timedelta(hours=12))
+            if dec.get("modo") == "completo":
+                pm = datos.get(f"partemedico_{equipo}.json") or {}
+                clave = f"feed-partemedico-{equipo}-{pm.get('firma')}"
+                if clave not in estado:
+                    ruta = os.path.join(d_datos, f"feed_partemedico_{equipo}.json")
+                    json.dump(dict(pm, lesionados=_jugadores_parte(datos, equipo), pagina=None), open(ruta, "w", encoding="utf-8"), ensure_ascii=False)
+                    plan_feed.append((clave, ruta, ventana))
+            elif dec.get("modo") == "altas":
+                for fa in dec.get("altas") or []:
+                    clave = f"feed-{fa[:-5]}-{hoy.isoformat()}"
+                    if clave not in estado:
+                        plan_feed.append((clave, os.path.join(d_datos, fa), ventana))
+    return plan_feed
+
+
+def generar_feed(plan_feed, carpeta, avisos):
+    """Genera las imágenes 4:5 y sus pies. Devuelve [(clave, imagen, pie, ventana)]."""
+    import feed
+    out = []
+    for i, (clave, ruta, ventana) in enumerate(plan_feed, 1):
+        try:
+            d = json.load(open(ruta, encoding="utf-8"))
+            if d.get("tipo") == "partemedico":
+                import parte_gl
+                parte_gl.traducir_parte(d)
+            elif d.get("tipo") == "alta" and d.get("diagnostico"):
+                import parte_gl
+                d["diagnostico"] = parte_gl.traducir(d["diagnostico"])
+            imagen = os.path.join(carpeta, f"feed_{i:02d}_{re.sub(r'[^a-z0-9]+', '-', clave.lower())[:50]}.jpg")
+            feed.RENDER[d["tipo"]](d).convert("RGB").save(imagen, quality=90, optimize=True, subsampling=0)
+            out.append((clave, imagen, feed.pie_feed(d), ventana))
+        except Exception as e:
+            avisos.append(f"Feed ({clave}): {e}")
+    return out
+
+
 # ---------------------------------------------------------------- principal
 def ventana_instagram(h, t=None):
     """(desde, hasta) para publicar la historia en Instagram: la hora sugerida si es una hora concreta (10:00, 19:00...), si no, ya;
@@ -750,6 +963,14 @@ def main():
             quedan.append(f)
         fuentes = quedan
     ok = [correr(s, args, etq, avisos) for s, args, etq in fuentes]
+    if not a.offline and not a.sin_estado:                         # v103: aviso de fuente caída (y de vuelta a la normalidad)
+        try:
+            for m in vigilar_fuentes(RESULTADO_FUENTES):
+                if not a.sin_telegram:
+                    telegram_texto(m)
+                print(m)
+        except Exception as e:                                     # la vigilancia es una ayuda: si falla, no se para nada
+            avisos.append(f"Vigilancia de fuentes: {e}")
     if not a.offline and not a.sin_estado:
         usados = {FUENTE_HOST[f[0]] for f in fuentes if f[0] in FUENTE_HOST}
         if usados:                                                  # se anota aunque falle (403, 502): así no se insiste antes de tiempo
@@ -768,6 +989,9 @@ def main():
         except Exception as e:                                     # la agenda es una ayuda: si falla, no se para nada
             avisos.append(f"Agenda: {e}")
     estado = cargar(ESTADO) or {}
+    global DECISIONES_PARTE
+    snap_parte = {} if (a.offline or a.sin_estado) else migrar_parte(datos, estado, hoy)      # v104
+    snap_nuevo, DECISIONES_PARTE = (snap_parte, None) if (a.offline or a.sin_estado) else novedades_parte(datos, snap_parte, d_datos, hoy)   # v105
     historias = []
     controles = []
     for h in plan(hoy, datos, avisos):
@@ -797,6 +1021,8 @@ def main():
             avisos.append(f"No se pudo generar {h['clave']}: {e}")
             h["imagen"] = None
     historias = [h for h in historias if h["imagen"]]
+    plan_feed = planificar_feed(historias, datos, d_datos, hoy, estado, DECISIONES_PARTE, avisos)       # v104: feed
+    feeds = generar_feed(plan_feed, carpeta, avisos)
     if not a.offline and not a.sin_instagram:                          # v57: las historias nuevas se suben y se apuntan para publicarlas en Instagram (lo hace instagram.py)
         import instagram
         if instagram.activo():
@@ -808,6 +1034,11 @@ def main():
                     instagram.encolar(h["clave"], h["imagen"], h["texto"], *ventana_instagram(h), grupo=grupo)        # v86: sin etiquetas a jugadores
                 except Exception as e:
                     avisos.append(f"Instagram (preparar {h['clave']}): {e}")
+            for clave, imagen, pie, (desde, hasta) in feeds:            # v104: publicaciones en el feed
+                try:
+                    instagram.encolar(clave, imagen, pie, desde, hasta, destino="feed")
+                except Exception as e:
+                    avisos.append(f"Instagram (preparar {clave}): {e}")
 
     dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
     L = [f"# Historias de {dias[hoy.weekday()]} {hoy.strftime('%d/%m/%Y')}", ""]
@@ -816,6 +1047,8 @@ def main():
         L += [f"| {h['hora']} | {os.path.basename(h['imagen'])} | {h['texto']} |" for h in historias]
     else:
         L.append("Hoy no hay historias automáticas nuevas.")
+    if feeds:
+        L += ["", "## Feed de Instagram"] + [f"- {os.path.basename(im)}: {pie.splitlines()[0]}" for _c, im, pie, _v in feeds]
     L += ["", "## Contido propio que toca hoxe (aínda sen automatizar)"] + [f"- {r}" for r in RECORDATORIOS[hoy.weekday()]]
     L += ["- Aliñación do Celta e do Celta Fortuna: saen soas (ESPN) cando se coñece o once."]
     L_tg = list(L)                                             # lo que llega a Telegram: sin el control de actualidad (ocupa mucho; sigue en resumen.md)
@@ -838,7 +1071,7 @@ def main():
     resumen_dia = not a.offline and not rapido and (manual or (5 <= hora_madrid() < 13 and clave_resumen not in estado))
     enviado = False
     configurado = bool(os.environ.get("TELEGRAM_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))
-    quiere_envio = bool(historias) if rapido else bool(historias or avisos or resumen_dia)     # modo rápido: solo avisa si hay historias (los avisos van en las ejecuciones completas)
+    quiere_envio = bool(historias or feeds) if rapido else bool(historias or feeds or avisos or resumen_dia)     # modo rápido: solo avisa si hay historias (los avisos van en las ejecuciones completas)
     historias_x, enviadas_x, vistos_x = [], [], set()
     if os.environ.get("TELEGRAM_CHAT_ID_X"):                       # v100: lo que va al chat de X (todo menos goles/tarjetas/penaltis y pronósticos; un solo final por equipo y día)
         for h in historias:
@@ -851,7 +1084,8 @@ def main():
                 vistos_x.add(g)
             historias_x.append(h)
     if not a.sin_telegram and not a.offline and quiere_envio:
-        enviado = telegram(historias, resumen_tg, avisos, rapido, historias_x, enviadas_x)
+        en_feed = [{"clave": c, "hora": "FEED", "texto": pie, "imagen": im} for c, im, pie, _v in feeds]     # v104: tamén se ven en Telegram
+        enviado = telegram(historias + en_feed, resumen_tg, avisos, rapido, historias_x, enviadas_x)
     # Si Telegram está configurado y el envío falla, no se anota nada: las historias y el resumen se reintentan en la siguiente ejecución.
     fallo_envio = configurado and quiere_envio and not enviado and not a.sin_telegram and not a.offline
     if not a.sin_estado and not a.offline and not fallo_envio:
@@ -859,6 +1093,10 @@ def main():
             estado[clave_resumen] = hoy.isoformat()
         for h in historias:
             estado[h["clave"]] = hoy.isoformat()
+        for clave, *_ in feeds:                                    # v104: feed
+            estado[clave] = hoy.isoformat()
+        os.makedirs(os.path.dirname(PARTE_FEED), exist_ok=True)
+        json.dump(snap_nuevo, open(PARTE_FEED, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         for h in enviadas_x:                                       # v100: un solo final por equipo y día también en el chat de X
             if grupo_final(h["clave"]):
                 estado[f"x-{grupo_final(h['clave'])}"] = hoy.isoformat()

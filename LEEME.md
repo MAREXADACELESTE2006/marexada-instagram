@@ -1,7 +1,26 @@
-# Marexada Celeste · Instagram automático · v102
+# Marexada Celeste · Instagram automático · v106
 
 Diseños de partido + lector de la web del club (rccelta.es).
 Descubre las noticias del club, genera las historias y las publica en Instagram (ver las novedades de cada versión).
+
+## Novedades v106 (feed paralizado; solo historias)
+- **El feed de Instagram queda PARALIZADO**: el motor solo publica historias, como hasta ahora. El código de `feed.py` sigue dentro por si se quiere retomar: variable de GitHub `FEED_INSTAGRAM` = `1` lo activa (y `FEED_TIPOS` elige qué sale: por defecto solo `resultado`).
+- Esta versión **reúne todo lo hecho desde la v102** (la v103, v104 y v105 no se llegaron a instalar), así que basta con subir esta:
+  - **Aviso por Telegram si el token de Instagram deja de valer** (comprobación diaria automática) y **si una fuente (rccelta.es, besoccer, futbolme, FEED…) lleva horas caída**; ver «Novedades v103» más abajo.
+  - **Parte médico sin repeticiones**: solo sale historia si entra un jugador, cambia un diagnóstico o alguien recibe el alta; si lo único nuevo son altas, una historia por jugador («DE VOLTA!»). Diseño nuevo en formato historia, altas en verde y en primer lugar, sin días de baja y **en galego** (`parte_gl.py`). La primera ejecución solo guarda el parte actual (no lo publica de nuevo).
+  - Archivos nuevos: `feed.py` (diseños del parte y de las altas, y del feed), `parte_gl.py`. Cambiados: `diario.py`, `instagram.py`, `partemedico.py`, `generar.py`, `generar_historia.py`, `.github/workflows/diario.yml`.
+
+## Novedades v103 (avisos automáticos: token de Instagram y fuentes caídas)
+- **Comprobación automática del token de Instagram** (`instagram.py`, sin tocar nada en GitHub): una vez al día, en la primera revisión, el programa pregunta a Meta si el token sigue valiendo. Solo escribe por Telegram cuando cambia algo:
+  - «🔑❌ Instagram: el token ya no vale…» (o «falta un permiso / la página ya no está vinculada»), con los pasos para arreglarlo. Mientras esté roto se comprueba en cada revisión y **no se gastan los 3 intentos de cada historia**: lo pendiente se queda en cola hasta que se arregle (o caduque, como siempre).
+  - «🔑✅ el token vuelve a funcionar» cuando cambias `IG_TOKEN` y la siguiente revisión lo confirma.
+  - «🔑⏳ caduca el …» si Meta dice que el token o el acceso a los datos caducan en los próximos 10 días (con el token de la página lo normal es que no caduque nunca y este aviso no salga).
+  - Los fallos pasajeros de Meta o de la red no cuentan como token roto. El estado se guarda en `estado/token_instagram.json`.
+  - `Actions → Comprobar conexión con Instagram` sigue igual y ahora también dice si hay alguna caducidad cerca.
+- **Aviso de fuente caída** (`diario.py`): cada fuente (rccelta.es, besoccer, futbolme, BetExplorer, FEB, ESPN…) lleva la cuenta de sus fallos seguidos en `estado/fuentes.json`. Si una falla **3 revisiones seguidas y lleva al menos 60 minutos caída**, llega **un solo** «⚠️ Fuente caída: …» con el último error; cuando vuelve, «✅ Vuelve a funcionar: … (estuvo caída 3 h 20 min)». Entre medias, silencio.
+  - Los fallos pasajeros siguen saliendo en el resumen como antes; esto solo avisa de las caídas largas.
+  - Para cambiar los umbrales: variables de GitHub (Settings → Secrets and variables → Actions → Variables) `FUENTE_FALLOS` y `FUENTE_MINUTOS`. Si no existen, 3 y 60.
+- Archivos cambiados: `diario.py`, `instagram.py`, `.github/workflows/diario.yml` y este LEEME. El resto, igual que la v102.
 
 ## Novedades v102 (fotos de los jugadores en el parte médico)
 - **Foto del jugador en cada tarjeta del parte médico** (Celta y Celta Fortuna), en círculo y con una insignia pequeña abajo a la derecha: **cruz roja = baja, check verde = alta**. Ejemplos: `ejemplos/ejemplo_partemedico_alta.jpg` (Celta) y `ejemplos/ejemplo_partemedico_fortuna_fotos.jpg` (Fortuna).

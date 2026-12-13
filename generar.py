@@ -308,12 +308,22 @@ def foto_especial(datos):
 def generar(ruta_json, salida=None):
     global T
     datos = json.load(open(ruta_json, encoding="utf-8"))
+    if datos.get("tipo") == "partemedico":                 # v104: parte médico en gallego y las altas arriba
+        import parte_gl
+        parte_gl.traducir_parte(datos)
     T = THEMES[datos.get("competicion", "liga")]
     HISTORIA.usar_tema(datos.get("logo"), datos.get("tag"))
     HISTORIA._TIPO_FONDO = datos.get("tipo")
     HISTORIA._FOTO_ESPECIAL = foto_especial(datos)
     HISTORIA.USO_FOTOS, HISTORIA.ULTIMA_ETIQUETA = False, None     # v80: se ponen a True/valor al dibujar caras (diario.py los lee para el crédito y la etiqueta)
-    if datos["tipo"] in HISTORIA.RENDER:
+    if datos["tipo"] in ("partemedico", "alta"):                   # v105: parte médico y altas con el diseño nuevo, en formato historia
+        import feed
+        if datos["tipo"] == "alta" and datos.get("diagnostico"):
+            import parte_gl
+            datos["diagnostico"] = parte_gl.traducir(datos["diagnostico"])
+        img = feed.historia(feed.RENDER[datos["tipo"]], datos)
+        HISTORIA.USO_FOTOS = True                                  # lleva caras de jugadores: el texto añade el crédito de la web del club
+    elif datos["tipo"] in HISTORIA.RENDER:
         img = HISTORIA.RENDER[datos["tipo"]](datos)  # TODO sale como historia 1080x1920 (también Europa League)
         img = HISTORIA.acabado(img)                  # v60: halo de color, viñeteado y grano
     else:

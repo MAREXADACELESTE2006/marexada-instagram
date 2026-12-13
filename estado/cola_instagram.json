@@ -139,5 +139,58 @@
   "creada": "2026-12-12T23:10:42.538148+01:00",
   "grupo": "final-fortuna",
   "publicada": "2026-12-12T23:10:52.781416+01:00"
+ },
+ {
+  "clave": "proximo-celta-Lun 14/12 · 21:00",
+  "nombre": "proximo-celta-lun-14-12-21-00-1797143764.jpg",
+  "sha": "14112b1aa5b58d4996eeb3b81ffada6ba2a7da23",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-celta-lun-14-12-21-00-1797143764.jpg",
+  "texto": "Mañá xogamos! Espanyol - Celta, Lun 14/12 · 21:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-13T10:00:00+01:00",
+  "hasta": "2026-12-13T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-13T07:36:06.806390+01:00"
+ },
+ {
+  "clave": "proximo-as-celtas-fem-hoxe-Dom 13/12 · 12:00",
+  "nombre": "proximo-as-celtas-fem-hoxe-dom-13-12-12-00-1797143766.jpg",
+  "sha": "9a0d1952afea4e7acb740ecd21b2f260bc3a9e91",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-as-celtas-fem-hoxe-dom-13-12-12-00-1797143766.jpg",
+  "texto": "Hoxe xogamos! AS Celtas - Club Bizkerre, Dom 13/12 · 12:00. Forza! 💙 #ASCeltas #MarexadaCeleste",
+  "desde": "2026-12-13T10:00:00+01:00",
+  "hasta": "2026-12-13T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-13T07:36:08.670538+01:00"
+ },
+ {
+  "clave": "proximo-baloncesto-fem-hoxe-Dom 13/12 · 12:30",
+  "nombre": "proximo-baloncesto-fem-hoxe-dom-13-12-12-30-1797143768.jpg",
+  "sha": "0621c9a865d92d93016c51fd3c5a60132d8279bd",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-baloncesto-fem-hoxe-dom-13-12-12-30-1797143768.jpg",
+  "texto": "Hoxe xogamos! Celta Femxa Zorka - Spar Girona, Dom 13/12 · 12:30. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
+  "desde": "2026-12-13T10:00:00+01:00",
+  "hasta": "2026-12-13T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-13T07:36:10.670117+01:00"
+ },
+ {
+  "clave": "partemedico-fortuna-ee4ce6f879-1",
+  "nombre": "partemedico-fortuna-ee4ce6f879-1-1797143770.jpg",
+  "sha": "10404b85b3595875d2ca4cff816c3fdfeaf205da",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/partemedico-fortuna-ee4ce6f879-1-1797143770.jpg",
+  "texto": "Parte médico do Celta Fortuna: 4 xogadores en baixa. Hugo Cuenca, Pablo Gavián, Bernard Somuah, Anthony Khayat. Moito ánimo e pronta recuperación! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-13T07:36:10.671180+01:00",
+  "hasta": "2026-12-13T23:59:00+01:00",
+  "estado": "publicada",
+  "intentos": 0,
+  "id": "17956617759051557",
+  "creada": "2026-12-13T07:36:12.630152+01:00",
+  "publicada": "2026-12-13T07:36:32.241005+01:00"
  }
 ]

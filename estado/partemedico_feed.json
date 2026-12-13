@@ -1,0 +1,62 @@
+{
+ "celta": {
+  "iago aspas": {
+   "nombre": "Iago Aspas",
+   "diag": "rotura fibrilar bajo grado biceps femoral derecho",
+   "alta": false
+  },
+  "sebastian caceres": {
+   "nombre": "Sebastián Cáceres",
+   "diag": "rotura fibrilar grado i biceps femoral der",
+   "alta": false
+  },
+  "alvaro nunez": {
+   "nombre": "Álvaro Núñez",
+   "diag": "apendicitis",
+   "alta": false
+  },
+  "miguel roman": {
+   "nombre": "Miguel Román",
+   "diag": "cuerpo libre articular en rodilla derecha",
+   "alta": true
+  }
+ },
+ "fortuna": {
+  "seyni ndiaye": {
+   "nombre": "Seyni Ndiaye",
+   "diag": "rotura fibrilar en isquiotibial izquierdo",
+   "alta": false
+  },
+  "hugo cuenca": {
+   "nombre": "Hugo Cuenca",
+   "diag": "cuadro gripal",
+   "alta": false
+  },
+  "pablo gavian": {
+   "nombre": "Pablo Gavián",
+   "diag": "rotura ligamento cruzado anterior rodilla derecha",
+   "alta": false
+  },
+  "bernard somuah": {
+   "nombre": "Bernard Somuah",
+   "diag": "rotura de la sindesmosis en el tobillo izquierdo",
+   "alta": false
+  },
+  "anthony khayat": {
+   "nombre": "Anthony Khayat",
+   "diag": "rotura ligamento cruzado anterior rodilla izq",
+   "alta": false
+  }
+ },
+ "_migrado": "2026-12-13",
+ "_diag": {
+  "iago aspas": "Rotura fibrilar bajo grado bíceps femoral derecho",
+  "sebastian caceres": "Rotura fibrilar grado I bíceps femoral der",
+  "alvaro nunez": "Apendicitis",
+  "seyni ndiaye": "Rotura fibrilar en isquiotibial izquierdo",
+  "hugo cuenca": "Cuadro gripal",
+  "pablo gavian": "Rotura ligamento cruzado anterior rodilla derecha",
+  "bernard somuah": "Rotura de la sindesmosis en el tobillo izquierdo",
+  "anthony khayat": "Rotura ligamento cruzado anterior rodilla izq"
+ }
+}

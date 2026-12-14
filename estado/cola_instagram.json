@@ -1,20 +1,5 @@
 [
  {
-  "clave": "resultado-fortuna-Sáb 12/12-1-1-g",
-  "nombre": "resultado-fortuna-s-b-12-12-1-1-g-1797113440.jpg",
-  "sha": "0060cbb108dc38b55838288b25d98d0891e047c9",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/resultado-fortuna-s-b-12-12-1-1-g-1797113440.jpg",
-  "texto": "Final: Las Palmas 1 - 1 RC Celta Fortuna. Forza Celta! 💙 #RCCelta #Celta #MarexadaCeleste (Versión con goleadores: se xa subiches a do marcador, substitúea.)",
-  "desde": "2026-12-12T23:10:40.312227+01:00",
-  "hasta": "2026-12-13T07:10:40.312227+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "18123360919788170",
-  "creada": "2026-12-12T23:10:42.538148+01:00",
-  "grupo": "final-fortuna",
-  "publicada": "2026-12-12T23:10:52.781416+01:00"
- },
- {
   "clave": "proximo-celta-Lun 14/12 · 21:00",
   "nombre": "proximo-celta-lun-14-12-21-00-1797143764.jpg",
   "sha": "14112b1aa5b58d4996eeb3b81ffada6ba2a7da23",
@@ -141,5 +126,44 @@
   "id": "18115144415631114",
   "creada": "2026-12-13T21:52:43.457373+01:00",
   "publicada": "2026-12-13T21:53:08.370761+01:00"
+ },
+ {
+  "clave": "proximo-celta-hoxe-Lun 14/12 · 21:00",
+  "nombre": "proximo-celta-hoxe-lun-14-12-21-00-1797230512.jpg",
+  "sha": "b7acf0ae22e6f664e33de8a345a55c4f52aede93",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-celta-hoxe-lun-14-12-21-00-1797230512.jpg",
+  "texto": "Hoxe xogamos! Espanyol - Celta, Lun 14/12 · 21:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-14T10:00:00+01:00",
+  "hasta": "2026-12-14T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-14T07:41:54.566002+01:00"
+ },
+ {
+  "clave": "clasificacion-laliga-Xornada 17",
+  "nombre": "clasificacion-laliga-xornada-17-1797230514.jpg",
+  "sha": "0a395010dde91bb06ea1453cae8c272c53b3607d",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/clasificacion-laliga-xornada-17-1797230514.jpg",
+  "texto": "Así está a clasificación de LaLiga tras a xornada 17. 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-14T19:00:00+01:00",
+  "hasta": "2026-12-14T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-14T07:41:56.712685+01:00"
+ },
+ {
+  "clave": "clasificacion-baloncesto-fem-Xornada 12",
+  "nombre": "clasificacion-baloncesto-fem-xornada-12-1797230516.jpg",
+  "sha": "1f095fdd752488acfde84615135b776607088fa3",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/clasificacion-baloncesto-fem-xornada-12-1797230516.jpg",
+  "texto": "Así está a clasificación da Liga Femenina Endesa tras a xornada 12. O Celta Femxa Zorka é 14º con 13 puntos. 🏀 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
+  "desde": "2026-12-14T13:00:00+01:00",
+  "hasta": "2026-12-14T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-14T07:41:59.017385+01:00"
  }
 ]

@@ -48,6 +48,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_SIMULACRO: ${{ vars.IG_SIMULACRO }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FICHAJES_INSTAGRAM: ${{ vars.FICHAJES_INSTAGRAM }}   # v107 (opcional): 1 = las historias de fichajes también se publican solas en Instagram (si no, solo Telegram)
           FEED_INSTAGRAM: ${{ vars.FEED_INSTAGRAM }}     # v106 (opcional): el feed está PARALIZADO; 1 = activarlo (solo historias si no existe)
           FEED_TIPOS: ${{ vars.FEED_TIPOS }}             # v105 (opcional): qué sale en el feed; por defecto solo «resultado» (otros: convocatoria,partemedico)
           FUENTE_FALLOS: ${{ vars.FUENTE_FALLOS }}       # v103 (opcional): fallos seguidos antes de avisar de una fuente caída (por defecto 3)

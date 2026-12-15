@@ -36,7 +36,7 @@ ESTADO = os.path.join(BASE, "estado", "publicado.json")
 CONSULTAS_WEB = os.path.join(BASE, "estado", "consultas_web.json")
 # v68: freno por web. En modo RÁPIDO (que puede lanzarse cada 5 min) cada web «delicada» solo se consulta si pasaron N minutos desde la última vez.
 # Las ejecuciones COMPLETAS (3 al día) consultan siempre. ESPN / TheSportsDB (APIs abiertas de datos) no llevan freno: son las que dan los goles.
-FUENTE_HOST = {"noticias.py": "rccelta.es", "partemedico.py": "rccelta.es", "entradas.py": "rccelta.es", "besoccer.py": "besoccer.com", "futbolme.py": "futbolme.com", "baloncesto.py": "betexplorer.com"}
+FUENTE_HOST = {"noticias.py": "rccelta.es", "partemedico.py": "rccelta.es", "entradas.py": "rccelta.es", "fichajes.py": "rccelta.es", "besoccer.py": "besoccer.com", "futbolme.py": "futbolme.com", "baloncesto.py": "betexplorer.com"}
 MIN_RAPIDO = {"rccelta.es": float(os.environ.get("MIN_RCCELTA", "60")),         # el club: como mucho 1 vez por hora
               "besoccer.com": float(os.environ.get("MIN_BESOCCER", "10")),      # webs que se leen como página (HTML): sin prisas
               "futbolme.com": float(os.environ.get("MIN_FUTBOLME", "10")),
@@ -577,6 +577,26 @@ def plan(hoy, datos, avisos):
         add(f"clasificacion-baloncesto-fem-{cb['jornada']}", "clasificacion_baloncesto_fem.json", "mañana", "13:00",
             f"Así está a clasificación da Liga Femenina Endesa tras a {cb['jornada'].lower()}.{donde} 🏀 💙 {etiquetas('baloncesto-fem')}")
     # Parte médico: sale una historia cuando el parte cambia (entra o sale alguien, o cambia un diagnóstico).
+    for fichero in sorted(f for f in datos if re.fullmatch(r"fichajes_.+\.json", f)):          # v107: fichajes, renovaciones, cesiones y salidas
+        d = datos[fichero] or {}
+        if d.get("tipo") != "fichaje" or not d.get("nombre"):
+            continue
+        club = "Celta Fortuna" if d.get("equipo") == "fortuna" else "Celta"
+        nom, pila = d["nombre"], d["nombre"].split()[0]
+        acc, dest = d.get("accion"), d.get("destino")
+        if acc == "fichaje":
+            txt = f"🔵 {nom} é novo xogador do {club}! Benvido, {pila}! 💙" + (f" Chega procedente do {d['procedencia']}." if d.get("procedencia") else "")
+        elif acc == "renovacion":
+            txt = f"✍️ {nom} renova co {club}" + (f" ata {d['contrato_hasta']}" if d.get("contrato_hasta") else "") + "! 💪 Seguimos contigo, " + pila + " 💙"
+        elif acc == "cesion":
+            txt = f"🔁 {nom} xogará cedido" + (f" no {dest}" if dest else "") + ". Moita sorte, " + pila + "! 💙"
+        else:
+            txt = f"👋 Grazas, {nom}!" + (f" Moita sorte no {dest}." if dest else " Moita sorte na túa nova etapa.") + " Sempre serás celeste 💙"
+        add(f"fichaje-{d.get('noticia')}-{acc}", fichero, "tarde", "cando o publique o club (ou a tarde)", f"{txt} {etiquetas(d.get('equipo') or 'celta')}")
+        if not caras.buscar(nom, plantilla=True):
+            avisos.append(f"Fichaxe {nom}: falta a cara recortada (subir assets/caras/{caras._slug(nom)}.webp); a historia sae con "
+                          f"{'a foto da noticia' if d.get('foto') else 'o escudo'}")
+
     for nombre in ("celta", "fortuna"):
         dec = None if DECISIONES_PARTE is None else DECISIONES_PARTE.get(nombre, {"modo": None})
         if dec is not None and dec["modo"] is None:
@@ -929,6 +949,7 @@ def main():
                              "--hoy", hoy.isoformat(), "--salida", d_datos], "AS Celtas Fem (besoccer)"),
             ("partemedico.py", ["--hoy", hoy.isoformat(), "--desde", fx("partemedico_REAL"), "--salida", d_datos], "Parte médico (rccelta.es)"),
             ("entradas.py", ["--hoy", hoy.isoformat(), "--desde", fx("entradas_RECONSTRUIDO"), "--salida", d_datos], "Entradas (rccelta.es)"),
+            ("fichajes.py", ["--hoy", hoy.isoformat(), "--desde", fx("fichajes_RECONSTRUIDO"), "--salida", d_datos], "Fichajes (rccelta.es)"),
             ("cumpleanos.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "Cumpleaños"),
             ("clasificacion_baloncesto.py", ["--desde", fx("feb_clasificacion_RECONSTRUIDO.html"), "--salida", d_datos], "Clasificación LF Endesa (Federación)"),
             ("baloncesto.py", ["--feb", fx("feb_resultados_RECONSTRUIDO.html"), "--calendario-feb", fx("feb_calendario_RECONSTRUIDO.html"), "--calendario", fx("betexplorer_baloncesto_calendario_RECONSTRUIDO.html"), "--resultados", fx("betexplorer_baloncesto_resultados_RECONSTRUIDO.html"), "--hoy", hoy.isoformat(), "--salida", d_datos], "Celta Femxa Zorka (prueba)"),
@@ -947,6 +968,7 @@ def main():
             ("clasificacion_baloncesto.py", ["--salida", d_datos], "Clasificación LF Endesa (Federación)"),               # v87
             ("partemedico.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "Parte médico (rccelta.es)"),
             ("entradas.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "Entradas (rccelta.es)"),
+            ("fichajes.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "Fichajes (rccelta.es)"),
             ("cumpleanos.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "Cumpleaños"),
         ]
     if rapido:
@@ -1028,6 +1050,8 @@ def main():
         if instagram.activo():
             for h in historias:
                 if h["clave"].startswith("pronostico-"):                  # v85: el pronóstico lleva la pegatina de la encuesta, que pones tú a mano: solo va a Telegram
+                    continue
+                if h["clave"].startswith("fichaje-") and os.environ.get("FICHAJES_INSTAGRAM") != "1":      # v107: de momento los fichajes van SOLO a Telegram, para revisarlos
                     continue
                 try:
                     grupo = grupo_final(h["clave"])          # v99: el marcador y la crónica del mismo equipo son UN solo final: a Instagram solo sale el primero (a Telegram siguen llegando los dos)

@@ -66,17 +66,19 @@ def encajar(d, txt, peso, tam, maxw, minimo=18):
 
 
 # ---------------------------------------------------------------- fondo y marco comunes
-def lienzo(foto, alto_foto=720, foco=0.45):
+def lienzo(foto, alto_foto=720, foco=0.45, desenfoque=0):
     """v104: la FOTO es la protagonista. Nítida y a todo color arriba (con un toque azul celeste), se funde en azul marino
     hacia abajo, donde va la información. Arriba, una sombra suave para que la cabecera se lea."""
     img = Image.new("RGB", (W, H), NAVY)
     try:
-        f = Image.open(os.path.join(A, "fondos", foto)).convert("RGB")
+        f = foto.convert("RGB") if isinstance(foto, Image.Image) else Image.open(foto if os.path.isabs(foto) else os.path.join(A, "fondos", foto)).convert("RGB")
         k = max(W / f.width, alto_foto / f.height) * 1.02
         f = f.resize((int(f.width * k) + 1, int(f.height * k) + 1), Image.LANCZOS)
         x = (f.width - W) // 2
         y = int(max(0, min(f.height - alto_foto, (f.height - alto_foto) * foco)))
         f = f.crop((x, y, x + W, y + alto_foto))
+        if desenfoque:
+            f = f.filter(ImageFilter.GaussianBlur(desenfoque))
         f = ImageEnhance.Contrast(ImageEnhance.Color(f).enhance(1.12)).enhance(1.08)
         f = Image.blend(f, Image.new("RGB", f.size, (30, 90, 160)), 0.16)          # toque celeste
         img.paste(f, (0, 0))
@@ -116,6 +118,8 @@ def escudo_del_dia(datos):
 
 
 def cabecera(img, etiqueta, escudo_pena="azul"):
+    global ULTIMO_ESCUDO
+    ULTIMO_ESCUDO = escudo_pena
     yo = 130 if HIST else 0                                            # en historia: bajo la barra de Instagram
     d = ImageDraw.Draw(img)
     try:
@@ -139,6 +143,78 @@ def cabecera(img, etiqueta, escudo_pena="azul"):
     d.text((W - 54 - w + 22, 75 + yo), etiqueta, font=f, fill=BLANCO)
 
 
+def pildoras(img, y, textos, color=CELESTE, tam=32):
+    """Fila centrada de píldoras (posición, edad, contrato…) con borde celeste: más cuidado que una línea de texto suelta."""
+    textos = [t for t in textos if t]
+    if not textos:
+        return
+    d = ImageDraw.Draw(img)
+    while True:
+        f = f_pop(tam, "Bold")
+        anchos = [ancho(d, t.upper(), f) + 56 for t in textos]
+        total = sum(anchos) + 18 * (len(textos) - 1)
+        if total <= W - 100 or tam <= 20:
+            break
+        tam -= 2
+    x = (W - total) / 2
+    alto = tam + 34
+    for t, a in zip(textos, anchos):
+        capa = Image.new("RGBA", (W, H))
+        ImageDraw.Draw(capa).rounded_rectangle([x, y, x + a, y + alto], alto // 2, fill=(10, 34, 70, 200), outline=color + (255,), width=3)
+        img.alpha_composite(capa)
+        d = ImageDraw.Draw(img)
+        d.text((x + 28, y + 15), t.upper(), font=f, fill=BLANCO)
+        x += a + 18
+
+
+def destellos(img, semilla, zona=(40, 220, 1040, 1000), n=16):
+    """Destellos de 4 puntas (blancos y celestes) repartidos por la zona, sin tapar el centro (la cara). Siempre iguales para el mismo jugador."""
+    import random
+    rnd = random.Random(sum(map(ord, semilla)))
+    capa = Image.new("RGBA", (W, H))
+    brillo = Image.new("RGBA", (W, H))
+    dc, db = ImageDraw.Draw(capa), ImageDraw.Draw(brillo)
+    hechos = 0
+    while hechos < n:
+        x, y = rnd.randint(zona[0], zona[2]), rnd.randint(zona[1], zona[3])
+        if abs(x - W / 2) < 250 and y > 330:
+            continue
+        r = rnd.choice((10, 14, 18, 24, 34))
+        col = rnd.choice(((255, 255, 255), (255, 255, 255), CELESTE))
+        pts = [(x, y - r), (x + r * 0.16, y - r * 0.16), (x + r, y), (x + r * 0.16, y + r * 0.16), (x, y + r), (x - r * 0.16, y + r * 0.16), (x - r, y), (x - r * 0.16, y - r * 0.16)]
+        dc.polygon(pts, fill=col + (235,))
+        db.ellipse([x - r, y - r, x + r, y + r], fill=col + (120,))
+        hechos += 1
+    img.alpha_composite(brillo.filter(ImageFilter.GaussianBlur(9)))
+    img.alpha_composite(capa)
+
+
+def suelo(img, desde=1380):
+    """v107, solo historias: la parte de abajo (bajo los datos y el pie) deja de ser un azul liso: grada de fondo muy suave que aparece poco a
+    poco, y dos franjas en diagonal, roja y celeste. Se pinta ANTES del texto de esa zona para no taparlo."""
+    if not HIST:
+        return
+    try:
+        f = Image.open(os.path.join(A, "fondos", "fondo_gol.jpg")).convert("RGB")
+        alto = H - desde
+        k = max(W / f.width, alto / f.height) * 1.05
+        f = f.resize((int(f.width * k) + 1, int(f.height * k) + 1), Image.LANCZOS)
+        f = f.crop(((f.width - W) // 2, int((f.height - alto) * 0.55), (f.width - W) // 2 + W, int((f.height - alto) * 0.55) + alto))
+        f = ImageEnhance.Color(f.filter(ImageFilter.GaussianBlur(4))).enhance(1.1)
+        f = Image.blend(f, Image.new("RGB", f.size, (20, 70, 140)), 0.30)
+        rampa = Image.linear_gradient("L").resize((W, alto)).point(lambda v: int(min(1.0, v / 100) * 190))      # de 0 (arriba) a 150 (abajo)
+        capa = Image.new("RGBA", (W, H))
+        capa.paste(f, (0, desde), rampa)
+        img.alpha_composite(capa)
+    except OSError:
+        pass
+    franjas = Image.new("RGBA", (W, H))
+    df = ImageDraw.Draw(franjas)
+    df.polygon([(0, H - 190), (W, H - 250), (W, H - 228), (0, H - 168)], fill=(222, 36, 50, 235))
+    df.polygon([(0, H - 160), (W, H - 220), (W, H - 208), (0, H - 148)], fill=CELESTE + (235,))
+    img.alpha_composite(franjas)
+
+
 def cristal(img, caja, radio=30, relleno=(10, 30, 62, 205), borde=(150, 200, 245, 110)):
     sombra = Image.new("RGBA", (W, H))
     x0, y0, x1, y1 = caja
@@ -156,14 +232,31 @@ def texto_sombra(img, xy, txt, f, fill=BLANCO, sombra=170, desenfoque=10):
     ImageDraw.Draw(img).text(xy, txt, font=f, fill=fill)
 
 
+ULTIMO_ESCUDO = "azul"        # el escudo de la peña que se usó en la cabecera (el pie de las historias usa el otro)
+
+
 def pie(img):
     d = ImageDraw.Draw(img)
-    if HIST:                                                           # historia: sin barra a pie de imagen (la tapa Instagram), una píldora más arriba
-        txt = "marexadaceleste.com  ·  #MarexadaCeleste"
-        f = f_pop(26, "Medium")
-        w = ancho(d, txt, f) + 60
-        cristal(img, ((W - w) / 2, H - 330, (W + w) / 2, H - 262), 34)
-        centrado(ImageDraw.Draw(img), H - 313, txt, f, fill=SUAVE)
+    if HIST:                                                           # historia: tarjeta grande con escudo, web y hashtag (sobre la zona que tapa Instagram)
+        f1, f2 = f_pop(54, "Bold"), f_pop(42, "Bold")
+        t1, t2 = "marexadaceleste.com", "#MarexadaCeleste"
+        tw = max(ancho(d, t1, f1), ancho(d, t2, f2))
+        ladoe = 112
+        w = ladoe + 34 + tw + 84
+        x0, y0 = (W - w) / 2, H - 385
+        cristal(img, (x0, y0, x0 + w, y0 + 152), 40, relleno=(8, 26, 56, 225), borde=(150, 205, 250, 170))
+        try:
+            otro = "rojo" if ULTIMO_ESCUDO == "azul" else "azul"
+            e = Image.open(os.path.join(A, "marca", ESCUDOS[otro])).convert("RGBA")
+            e = e.crop(e.getbbox())
+            e.thumbnail((ladoe, ladoe), Image.LANCZOS)
+            img.alpha_composite(e, (int(x0 + 40 + (ladoe - e.width) / 2), int(y0 + (152 - e.height) / 2)))
+        except OSError:
+            pass
+        d = ImageDraw.Draw(img)
+        xt = x0 + 40 + ladoe + 34
+        d.text((xt, y0 + 18), t1, font=f1, fill=BLANCO)
+        d.text((xt, y0 + 84), t2, font=f2, fill=CELESTE)
         return
     d.rectangle([0, H - 78, W, H], fill=(4, 12, 28, 235))
     d.rectangle([0, H - 78, W, H - 72], fill=CELESTE)
@@ -365,6 +458,7 @@ def partemedico(datos):
     parte_gl.traducir_parte(datos)                                     # en gallego y las altas arriba
     t0 = 140 if HIST else 0                                            # desplazamiento del bloque del título en historia
     img = lienzo("fondo_ciudad_deportiva.jpg", 740 if HIST else 520, 0.35)
+    suelo(img, H - 520)
     cabecera(img, datos.get("tag") or "REAL CLUB CELTA", escudo_del_dia(datos))
     d = ImageDraw.Draw(img)
     ft = f_big(140)
@@ -379,7 +473,7 @@ def partemedico(datos):
     les = datos.get("lesionados") or []
     vis = les[:6]
     y = 640 if HIST else 470
-    hueco = (H - 395 if HIST else 1252) - y
+    hueco = (H - 455 if HIST else 1252) - y
     alto = min(196 if HIST else 150, (hueco - 14 * (len(vis) - 1)) / max(len(vis), 1))
     for p in vis:
         alta = bool(p.get("alta"))
@@ -442,7 +536,7 @@ def partemedico(datos):
 def alta(datos):
     """Un jugador recibe el alta: su foto grande (recortada, sin fondo), «DE VOLTA!» y de qué se recuperó."""
     dy = 380 if HIST else 0
-    dy2 = dy - 60 if HIST else 0                                       # texto e info: algo más arriba para no pisar la píldora del pie                                            # en historia todo el bloque baja y la foto crece
+    dy2 = dy - 100 if HIST else 0                                       # texto e info: algo más arriba para no pisar la píldora del pie                                            # en historia todo el bloque baja y la foto crece
     img = lienzo("fondo_victoria.jpg", 760 + dy, 0.5)
     cabecera(img, "PARTE MÉDICO", escudo_del_dia(datos))
     halo = Image.new("RGBA", (W, H))
@@ -463,6 +557,7 @@ def alta(datos):
         img.alpha_composite(c, ((W - c.width) // 2, base_y - c.height))
     else:
         _check(ImageDraw.Draw(img), W // 2, 520 + dy // 2, 170)
+    destellos(img, datos["nombre"], zona=(40, 200, 1040, 900), n=14)
     # degradado bajo la foto para que el texto se lea
     capa = Image.new("RGBA", (W, H))
     dc = ImageDraw.Draw(capa)
@@ -470,6 +565,7 @@ def alta(datos):
         dc.line([(0, y), (W, y)], fill=NAVY + (int(255 * ((y - 640 - dy) / 260) ** 1.3),))
     dc.rectangle([0, 900 + dy, W, H], fill=NAVY + (255,))
     img.alpha_composite(capa)
+    suelo(img)
     # banda verde «DE VOLTA!»
     banda = Image.new("RGBA", (W + 240, 170))
     db = ImageDraw.Draw(banda)
@@ -483,7 +579,7 @@ def alta(datos):
     nombre = datos["nombre"].upper()
     while ancho(d, nombre, fn) > W - 120 and fn.size > 60:
         fn = f_big(fn.size - 4)
-    texto_sombra(img, ((W - ancho(d, nombre, fn)) / 2, 950 + dy2), nombre, fn)
+    texto_sombra(img, ((W - ancho(d, nombre, fn)) / 2, 960 + dy2), nombre, fn)
     d = ImageDraw.Draw(img)
     centrado(d, 1080 + dy2, "RECIBE A ALTA MÉDICA", f_pop(34), fill=(140, 240, 180))
     diag = datos.get("diagnostico") or ""
@@ -495,6 +591,259 @@ def alta(datos):
         centrado(d, 1190 + dy2, f"Alta: {f}", f_pop(24, "Medium"), fill=CELESTE)
     except ValueError:
         pass
+    pie(img)
+    return img
+
+
+# ---------------------------------------------------------------- FICHAJES / RENOVACIONES / CESIONES / SALIDAS (v107)
+ACCIONES = {   # banner, color de la banda, color del texto de la banda, subtítulo
+    "fichaje": ("BENVIDO!", (138, 198, 240), NAVY, "NOVO XOGADOR DO {club}"),
+    "renovacion": ("RENOVA!", (244, 196, 70), NAVY, "RENOVA CO {club}"),
+    "cesion": ("CEDIDO!", (240, 150, 70), NAVY, "XOGARÁ CEDIDO"),
+    "salida": ("GRAZAS!", (235, 240, 248), NAVY, "UNHA NOVA ETAPA"),
+}
+
+
+def _es_grafico_club(im):
+    """¿Es el gráfico de fichaje del club (nombre a la izquierda sobre fondo celeste liso y el jugador a la derecha)? Se nota en que la
+    mitad izquierda es casi toda azul claro (en los gráficos reales 87-93 %; en una foto normal, menos del 45 %)."""
+    im = im.convert("RGB")
+    izq = im.crop((0, 0, int(im.width * 0.45), im.height)).resize((90, 90))
+    px = list(izq.getdata())
+    return sum(1 for r, g, b in px if b > r + 35 and b > 150) / len(px) >= 0.6
+
+
+def fichaje(datos):
+    if datos.get("accion") == "renovacion" and HIST and caras.buscar(datos["nombre"], plantilla=True) and os.environ.get("FICHAJES_FOTO") not in ("grafico", "oro"):
+        return renovacion(datos)                  # v107: renovaciones con la cara de la plantilla, diseño propio en los colores de la peña
+    """Historia de fichaje, renovación, cesión o salida. Foto: la IMAGEN PRINCIPAL DE LA NOTICIA del club (el club sube siempre una 16:9 del
+    jugador), entera y sin recortar sobre su propio fondo desenfocado; si no hay, la cara recortada del jugador (assets/caras); y si
+    tampoco, el escudo de la peña. Si prefieres la cara recortada cuando existe: variable FICHAJES_FOTO = cara."""
+    banner, color, tcol, sub = ACCIONES.get(datos.get("accion"), ACCIONES["fichaje"])
+    pena = datos.get("accion") == "renovacion" and os.environ.get("FICHAJES_COLORES") == "pena"      # renovación en los colores de la peña (celeste y rojo)
+    if pena:
+        color, tcol = (222, 36, 50), BLANCO
+    club = "CELTA FORTUNA" if datos.get("equipo") == "fortuna" else "CELTA"
+    dy = 380 if HIST else 0
+    dy2 = dy - 100 if HIST else 0
+    ruta = caras.buscar(datos["nombre"], plantilla=True)
+    foto = os.path.join(datos.get("_carpeta") or "", datos["foto"]) if datos.get("foto") else None
+    foto = foto if (foto and os.path.exists(foto)) else None
+    # fichaje: la imagen del club (no hay otra). Renovación, cesión y salida: el jugador ya está en la plantilla, así que su cara recortada
+    # (assets/caras) con el diseño propio; la imagen del club solo si no hay cara. FICHAJES_FOTO=grafico fuerza siempre la del club.
+    prefiere_cara = bool(ruta) and (datos.get("accion") != "fichaje" or os.environ.get("FICHAJES_FOTO") == "cara") and os.environ.get("FICHAJES_FOTO") != "grafico"
+    oro = datos.get("accion") == "renovacion"
+    hero = bool(foto) and not prefiere_cara
+    g = Image.open(foto).convert("RGB") if hero else None
+    recorte = hero and os.environ.get("FICHAJES_FOTO") != "grafico" and _es_grafico_club(g)
+    if recorte:                                   # el club pone el jugador en la mitad derecha de su gráfico: se recorta solo esa parte, a pantalla casi completa
+        g = g.crop((int(g.width * 0.54), 0, g.width, g.height))
+        img = lienzo(g, 1120 + dy // 3, 0.0)
+    else:
+        img = lienzo(foto if hero else "fondo_victoria.jpg", (900 if hero else 760) + dy, 0.3, desenfoque=28 if hero else 0)
+    if oro and not hero:                          # renovación: la foto de fondo se apaga (antes de la cabecera) para que el año dorado destaque
+        velo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(velo).rectangle([0, 0, W, 860 + dy], fill=NAVY + (165,))
+        img.alpha_composite(velo)
+    cabecera(img, "FICHAXES" if datos.get("accion") == "fichaje" else "MERCADO", escudo_del_dia(datos))
+    if recorte:
+        pass
+    elif hero:
+        f = Image.open(foto).convert("RGB")
+        ancho_f = W - 80
+        alto_f = min(int(f.height * ancho_f / f.width), 640 if HIST else 520)
+        k = max(ancho_f / f.width, alto_f / f.height)
+        f = f.resize((int(f.width * k) + 1, int(f.height * k) + 1), Image.LANCZOS)
+        f = f.crop(((f.width - ancho_f) // 2, (f.height - alto_f) // 2, (f.width - ancho_f) // 2 + ancho_f, (f.height - alto_f) // 2 + alto_f))
+        y0 = 420 if HIST else 190
+        sombra = Image.new("RGBA", (W, H))
+        ImageDraw.Draw(sombra).rounded_rectangle([40, y0 + 14, W - 40, y0 + alto_f + 14], 30, fill=(0, 0, 0, 170))
+        img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(18)))
+        mascara = Image.new("L", f.size, 0)
+        ImageDraw.Draw(mascara).rounded_rectangle([0, 0, f.width - 1, f.height - 1], 28, fill=255)
+        img.paste(f, (40, y0), mascara)
+        ImageDraw.Draw(img).rounded_rectangle([40, y0, W - 40, y0 + alto_f], 28, outline=CELESTE, width=4)
+    else:
+        halo = Image.new("RGBA", (W, H))
+        tono = CELESTE if pena else color
+        ImageDraw.Draw(halo).ellipse([W // 2 - 330, 170 + dy // 2, W // 2 + 330, 830 + dy], fill=(tono if oro else CELESTE) + (130 if oro else 110,))
+        img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(90)))
+        base_y = 860 + dy
+        if oro:                                   # renovación: el año del contrato, gigante y dorado, detrás del jugador, con rayos de luz
+            rayos = Image.new("RGBA", (W, H))
+            dr = ImageDraw.Draw(rayos)
+            cx0, cy0 = W // 2, base_y - 420
+            for k in range(-6, 7):
+                dr.polygon([(cx0, cy0), (cx0 + k * 190 - 55, cy0 - 900), (cx0 + k * 190 + 55, cy0 - 900)],
+                           fill=((CELESTE if k % 2 == 0 else (222, 36, 50)) + (38,)) if pena else color + (34,))
+            img.alpha_composite(rayos)
+            anio = str(datos.get("contrato_hasta") or "")
+            if anio:
+                fa = f_big(560)
+                wa = ImageDraw.Draw(img).textlength(anio, font=fa)
+                capa_a = Image.new("RGBA", (W, H))
+                ImageDraw.Draw(capa_a).text(((W - wa) / 2, base_y - 930), anio, font=fa, fill=tono + (70,), stroke_width=6, stroke_fill=tono + (235,))
+                img.alpha_composite(capa_a)
+        if ruta:
+            c = Image.open(ruta).convert("RGBA")
+            c = c.crop(c.getbbox())
+            k = (690 + (150 if HIST else 0) + (60 if oro else 0)) / c.height
+            c = c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS)
+            fundido = Image.linear_gradient("L").resize(c.size).point(lambda v: 255 if v < 150 else int(255 * (255 - v) / 105))
+            c.putalpha(Image.composite(c.split()[3], Image.new("L", c.size, 0), fundido))
+            sombra = Image.new("RGBA", (W, H))
+            sombra.paste((0, 0, 0, 170), ((W - c.width) // 2 + 10, base_y - c.height + 14), c.split()[3])
+            img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(16)))
+            img.alpha_composite(c, ((W - c.width) // 2, base_y - c.height))
+        else:
+            e = Image.open(os.path.join(A, "marca", ESCUDOS[escudo_del_dia(datos)])).convert("RGBA")
+            e = e.crop(e.getbbox())
+            e.thumbnail((520, 520), Image.LANCZOS)
+            img.alpha_composite(e, ((W - e.width) // 2, base_y - 560))
+    capa = Image.new("RGBA", (W, H))
+    dc = ImageDraw.Draw(capa)
+    for y in range(640 + dy, 900 + dy):
+        dc.line([(0, y), (W, y)], fill=NAVY + (int(255 * ((y - 640 - dy) / 260) ** 1.3),))
+    dc.rectangle([0, 900 + dy, W, H], fill=NAVY + (255,))
+    img.alpha_composite(capa)
+    suelo(img)
+    banda = Image.new("RGBA", (W + 240, 170))
+    db = ImageDraw.Draw(banda)
+    db.rectangle([0, 22, W + 240, 148], fill=color + (255,))
+    fv = f_big(132)
+    db.text(((W + 240 - db.textlength(banner, font=fv)) / 2, -6), banner, font=fv, fill=tcol)
+    banda = banda.rotate(4, resample=Image.BICUBIC, expand=True)
+    img.alpha_composite(banda, ((W - banda.width) // 2, 760 + dy2))
+    d = ImageDraw.Draw(img)
+    fn = f_big(110)
+    nombre = datos["nombre"].upper()
+    while ancho(d, nombre, fn) > W - 120 and fn.size > 60:
+        fn = f_big(fn.size - 4)
+    texto_sombra(img, ((W - ancho(d, nombre, fn)) / 2, 960 + dy2), nombre, fn)
+    d = ImageDraw.Draw(img)
+    centrado(d, 1070 + dy2, sub.format(club=club), f_pop(40, "Bold"), fill=color)
+    extra = None
+    if datos.get("accion") == "fichaje" and datos.get("procedencia"):
+        extra = f"Procedente: {datos['procedencia']}"
+    elif datos.get("accion") in ("cesion", "salida") and datos.get("destino"):
+        extra = f"Destino: {datos['destino']}"
+    y = 1130 + dy2
+    if extra:
+        centrado(d, y, extra, encajar(d, extra, "Medium", 32, W - 120, 20), fill=SUAVE)
+        y += 62
+    pildoras(img, y, [datos.get("posicion"),
+                      f"{datos['edad']} anos" if datos.get("edad") and datos.get("accion") == "fichaje" else None,
+                      f"Dorsal {datos['dorsal']}" if datos.get("dorsal") and datos.get("accion") in ("fichaje", "renovacion") else None,
+                      f"Contrato ata {datos['contrato_hasta']}" if datos.get("contrato_hasta") and datos.get("accion") in ("fichaje", "renovacion") else None])
+    pie(img)
+    return img
+
+
+# ---------------------------------------------------------------- RENOVACIÓN (v107: diseño propio, colores de la peña)
+ROJO_PENA = (222, 36, 50)
+
+
+def _borde_pegatina(c, grosor=14, color=(255, 255, 255)):
+    """Contorno tipo «pegatina» alrededor de un recorte (blanco nítido + resplandor celeste), como en los carteles deportivos."""
+    a = c.split()[3]
+    ed = a
+    for _ in range(grosor // 7):
+        ed = ed.filter(ImageFilter.MaxFilter(15))
+    borde = Image.new("RGBA", c.size, color + (0,))
+    borde.putalpha(ed)
+    return borde
+
+
+def renovacion(datos):
+    """Renovación en formato historia: fondo de la peña (azul marino con luces celeste y roja), el AÑO del contrato gigante detrás, el
+    jugador recortado con borde de pegatina, sello «RENOVADO» y banda roja. Necesita la cara recortada (assets/caras)."""
+    ruta = caras.buscar(datos["nombre"], plantilla=True)
+    anio = str(datos.get("contrato_hasta") or "")
+    img = lienzo("balaidos_liga.jpeg", 1230, 0.5)                                  # la AFICIÓN de fondo: la grada celeste de Balaídos
+    luces = Image.new("RGBA", (W, H))
+    dl = ImageDraw.Draw(luces)
+    dl.polygon([(0, 0), (520, 0), (0, 980)], fill=CELESTE + (60,))                 # cuña celeste (izquierda)
+    dl.polygon([(W, 0), (W, 800), (500, 0)], fill=ROJO_PENA + (85,))               # cuña roja (derecha)
+    img.alpha_composite(luces.filter(ImageFilter.GaussianBlur(3)))
+    # el ESCUDO de la peña, enorme y transparente, detrás del jugador
+    try:
+        e = Image.open(os.path.join(A, "marca", "escudo_marexada.png")).convert("RGBA")
+        e = e.crop(e.getbbox()).resize((980, 980), Image.LANCZOS)
+        e.putalpha(e.split()[3].point(lambda v: int(v * 0.30)))
+        halo_e = Image.new("RGBA", (W, H))
+        ImageDraw.Draw(halo_e).ellipse([W // 2 - 520, 250, W // 2 + 520, 1290], fill=CELESTE + (70,))
+        img.alpha_composite(halo_e.filter(ImageFilter.GaussianBlur(70)))
+        img.alpha_composite(e, ((W - 980) // 2, 270))
+    except OSError:
+        pass
+    cabecera(img, "MERCADO", escudo_del_dia(datos))
+    d = ImageDraw.Draw(img)
+    # jugador recortado con borde de pegatina
+    base_y = 1230
+    if ruta:
+        c = Image.open(ruta).convert("RGBA")
+        c = c.crop(c.getbbox())
+        k = 940 / c.height
+        c = c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=70, threshold=2))
+        fundido = Image.linear_gradient("L").resize(c.size).point(lambda v: 255 if v < 170 else int(255 * (255 - v) / 85))
+        c.putalpha(Image.composite(c.split()[3], Image.new("L", c.size, 0), fundido))
+        x0, y0 = (W - c.width) // 2, base_y - c.height
+        borde = _borde_pegatina(c)
+        glow = Image.new("RGBA", (W, H))
+        glow.paste(CELESTE + (255,), (x0, y0), borde.split()[3].filter(ImageFilter.GaussianBlur(26)))
+        img.alpha_composite(glow)
+        sombra = Image.new("RGBA", (W, H))
+        sombra.paste((0, 0, 0, 190), (x0 + 14, y0 + 18), c.split()[3])
+        img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(18)))
+        capa_b = Image.new("RGBA", (W, H))
+        capa_b.paste(borde, (x0, y0), borde)
+        img.alpha_composite(capa_b)
+        img.alpha_composite(c, (x0, y0))
+    destellos(img, datos["nombre"])
+    # sello «RENOVADO»
+    sello = Image.new("RGBA", (300, 300))
+    ds = ImageDraw.Draw(sello)
+    ds.ellipse([6, 6, 294, 294], fill=ROJO_PENA + (255,), outline=BLANCO, width=8)
+    ds.ellipse([26, 26, 274, 274], outline=BLANCO + (190,), width=3)
+    f1, f2 = f_big(62), f_big(104)
+    ds.text((150 - ds.textlength("RENOVADO", font=f1) / 2, 62), "RENOVADO", font=f1, fill=BLANCO)
+    if anio:
+        ds.text((150 - ds.textlength(anio, font=f2) / 2, 122), anio, font=f2, fill=BLANCO)
+    sello = sello.rotate(-13, resample=Image.BICUBIC, expand=True)
+    sm = Image.new("RGBA", (W, H))
+    sm.alpha_composite(sello, (W - 430, 800))
+    sombra_s = Image.new("RGBA", (W, H))
+    sombra_s.paste((0, 0, 0, 150), (0, 0), sm.split()[3])
+    img.alpha_composite(sombra_s.filter(ImageFilter.GaussianBlur(12)))
+    img.alpha_composite(sm)
+    # fundido a azul marino y banda roja
+    capa = Image.new("RGBA", (W, H))
+    dc = ImageDraw.Draw(capa)
+    for y in range(1020, 1180):
+        dc.line([(0, y), (W, y)], fill=NAVY + (int(255 * ((y - 1020) / 160) ** 1.2),))
+    dc.rectangle([0, 1180, W, H], fill=NAVY + (255,))
+    img.alpha_composite(capa)
+    suelo(img)
+    banda = Image.new("RGBA", (W + 240, 170))
+    db = ImageDraw.Draw(banda)
+    db.rectangle([0, 22, W + 240, 148], fill=ROJO_PENA + (255,))
+    for xx in range(-200, W + 440, 46):                                              # rayado diagonal fino
+        db.line([(xx, 148), (xx + 90, 22)], fill=(255, 255, 255, 22), width=8)
+    db.rectangle([0, 148, W + 240, 160], fill=CELESTE + (255,))
+    fv = f_big(132)
+    db.text(((W + 240 - db.textlength("RENOVA!", font=fv)) / 2, -6), "RENOVA!", font=fv, fill=BLANCO)
+    banda = banda.rotate(4, resample=Image.BICUBIC, expand=True)
+    img.alpha_composite(banda, ((W - banda.width) // 2, 1080))
+    d = ImageDraw.Draw(img)
+    club = "CELTA FORTUNA" if datos.get("equipo") == "fortuna" else "CELTA"
+    fn = f_big(110)
+    nombre = datos["nombre"].upper()
+    while ancho(d, nombre, fn) > W - 120 and fn.size > 60:
+        fn = f_big(fn.size - 4)
+    texto_sombra(img, ((W - ancho(d, nombre, fn)) / 2, 1264), nombre, fn)
+    d = ImageDraw.Draw(img)
+    centrado(d, 1388, f"RENOVA CO {club}", f_pop(42, "Bold"), fill=CELESTE)
+    pildoras(img, 1456, [datos.get("posicion")])
     pie(img)
     return img
 
@@ -572,7 +921,7 @@ def pie_feed(datos):
     return ""
 
 
-RENDER = {"resultado": resultado, "convocatoria": convocatoria, "partemedico": partemedico, "alta": alta}
+RENDER = {"resultado": resultado, "convocatoria": convocatoria, "partemedico": partemedico, "alta": alta, "fichaje": fichaje}
 
 
 def generar(ruta_json, salida):

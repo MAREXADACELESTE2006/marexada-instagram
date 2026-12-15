@@ -1,7 +1,21 @@
-# Marexada Celeste · Instagram automático · v106
+# Marexada Celeste · Instagram automático · v107
 
 Diseños de partido + lector de la web del club (rccelta.es).
 Descubre las noticias del club, genera las historias y las publica en Instagram (ver las novedades de cada versión).
+
+## Novedades v107 (fichajes, renovaciones, cesiones y salidas)
+- **Historias de mercado** (`fichajes.py`, nuevo): en cada revisión completa, el motor mira las últimas noticias de rccelta.es (primer equipo y Celta Fortuna), reconoce las de **fichaje, renovación, cesión o salida** de los últimos 2 días y saca una historia por cada una, con el diseño del parte médico:
+  - **BENVIDO!** (celeste: posición, edad, contrato y de dónde viene) · **RENOVA!** (dorado, «ata 2028») · **CEDIDO!** (naranja) · **GRAZAS!** (blanco, con el destino). Texto en galego y crédito de fotos del club.
+  - **Fichajes: la foto es la imagen principal de la noticia** del club (no hay otra), que se descarga sola. Son gráficos ya diseñados (nombre a la izquierda, jugador a la derecha sobre fondo celeste): el motor los reconoce y **recorta solo la parte del jugador**, a pantalla casi completa, para que no se repita el nombre. Si la imagen es una foto normal, la coloca entera sobre su propio fondo desenfocado. Sin foto: cara recortada de `assets/caras`, y si tampoco, el escudo.
+  - **Renovaciones, cesiones y salidas: la cara recortada del jugador** (`assets/caras`, el jugador ya está en la plantilla). La **renovación** tiene diseño propio en los **colores de la peña (celeste y rojo)**: de fondo la **afición** (grada celeste de Balaídos) con cuñas de luz celeste y roja, el **escudo de la peña enorme y transparente** detrás del jugador, el jugador con **borde de pegatina** blanco, un **sello rojo «RENOVADO 2028»** (el año solo sale ahí, una vez) y una banda roja rayada con «RENOVA!». Si no hubiera cara, se usa la imagen del club.
+  - Variable de GitHub `FICHAJES_FOTO` (opcional): `grafico` = usar siempre la imagen del club; `cara` = usar la cara recortada también en los fichajes cuando exista; `oro` = renovaciones con el diseño dorado anterior.
+  - **Cómo reconoce las noticias** (hecho con noticias reales del club): titular tipo «El Celta apuesta por X…» / «X renueva con el Celta hasta 2028» / «X finaliza su etapa…», o texto con «acuerdo para el traspaso de X… nuevo jugador celeste» y la despedida «Benvido, X!» / «Parabéns, X!». El nombre se saca del titular o de la primera frase y **se comprueba con la despedida**; si no cuadra, no se publica (queda en `control_fichajes.json`).
+  - Se ignoran convocatorias, crónicas, partes médicos, altas médicas, entradas y noticias de otras categorías.
+  - **POR DEFECTO SOLO VA A TELEGRAM** (para revisarlo hasta fiarnos). Cuando veas que acierta, variable de GitHub `FICHAJES_INSTAGRAM` = `1` y se publicarán solas en Instagram.
+  - Si el jugador no tiene su cara recortada llega un aviso («falta a cara…»); no impide la historia, porque se usa la foto de la noticia.
+  - Probado con la estructura de 4 noticias reales (Driouech, Cáceres, Román, Durán) reconstruidas en `fixtures/fichajes_RECONSTRUIDO`. Probado con los gráficos reales de Driouech y Román; lo que NO se ha podido probar es la descarga automática de la foto desde internet.
+- **Parte de abajo de las historias más cuidada** (renovación, fichaje, alta y parte médico; `suelo()`, `pie()`, `pildoras()` y `destellos()` en `feed.py`): grada de fondo muy suave y dos franjas en diagonal, roja y celeste; **tarjeta grande con el escudo de la peña, la web en grande y el #MarexadaCeleste en celeste** (usa el escudo contrario al de la cabecera); datos en **píldoras** (posición, edad, contrato) y **destellos** brillantes alrededor del jugador en renovaciones y altas.
+- Archivos nuevos: `fichajes.py`, `fixtures/fichajes_RECONSTRUIDO`. Cambiados: `diario.py`, `feed.py`, `generar.py`, `.github/workflows/diario.yml`.
 
 ## Novedades v106 (feed paralizado; solo historias)
 - **El feed de Instagram queda PARALIZADO**: el motor solo publica historias, como hasta ahora. El código de `feed.py` sigue dentro por si se quiere retomar: variable de GitHub `FEED_INSTAGRAM` = `1` lo activa (y `FEED_TIPOS` elige qué sale: por defecto solo `resultado`).

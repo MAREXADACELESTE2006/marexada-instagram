@@ -14,22 +14,22 @@
    "nombre": "Álvaro Núñez",
    "diag": "apendicitis",
    "alta": false
-  },
-  "miguel roman": {
-   "nombre": "Miguel Román",
-   "diag": "cuerpo libre articular en rodilla derecha",
-   "alta": true
   }
  },
  "fortuna": {
-  "seyni ndiaye": {
-   "nombre": "Seyni Ndiaye",
-   "diag": "rotura fibrilar en isquiotibial izquierdo",
-   "alta": false
-  },
   "hugo cuenca": {
    "nombre": "Hugo Cuenca",
    "diag": "cuadro gripal",
+   "alta": true
+  },
+  "anxo rodriguez": {
+   "nombre": "Anxo Rodríguez",
+   "diag": "rotura fibrilar en biceps femoral izquierdo",
+   "alta": false
+  },
+  "seyni ndiaye": {
+   "nombre": "Seyni Ndiaye",
+   "diag": "rotura fibrilar en isquiotibial izquierdo",
    "alta": false
   },
   "pablo gavian": {
@@ -57,6 +57,7 @@
   "hugo cuenca": "Cuadro gripal",
   "pablo gavian": "Rotura ligamento cruzado anterior rodilla derecha",
   "bernard somuah": "Rotura de la sindesmosis en el tobillo izquierdo",
-  "anthony khayat": "Rotura ligamento cruzado anterior rodilla izq"
+  "anthony khayat": "Rotura ligamento cruzado anterior rodilla izq",
+  "anxo rodriguez": "Rotura fibrilar en bíceps femoral izquierdo"
  }
 }

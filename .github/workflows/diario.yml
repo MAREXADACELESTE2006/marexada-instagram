@@ -48,6 +48,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_SIMULACRO: ${{ vars.IG_SIMULACRO }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FAITE_SOCIO_DIAS: ${{ vars.FAITE_SOCIO_DIAS }}        # v109 (opcional): cada cuántos días sale el aviso «Faite socio» (15 por defecto; 0 = apagado)
           FICHAJES_INSTAGRAM: ${{ vars.FICHAJES_INSTAGRAM }}   # v107 (opcional): 1 = las historias de fichajes también se publican solas en Instagram (si no, solo Telegram)
           FEED_INSTAGRAM: ${{ vars.FEED_INSTAGRAM }}     # v106 (opcional): el feed está PARALIZADO; 1 = activarlo (solo historias si no existe)
           FEED_TIPOS: ${{ vars.FEED_TIPOS }}             # v105 (opcional): qué sale en el feed; por defecto solo «resultado» (otros: convocatoria,partemedico)

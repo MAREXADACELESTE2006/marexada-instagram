@@ -1,33 +1,5 @@
 [
  {
-  "clave": "proximo-as-celtas-fem-Mér 16/12 · 20:15",
-  "nombre": "proximo-as-celtas-fem-m-r-16-12-20-15-1797294273.jpg",
-  "sha": "7cd0e72fcaea29bba116d9f858df74c2a8eb28a6",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-as-celtas-fem-m-r-16-12-20-15-1797294273.jpg",
-  "texto": "Mañá xogamos! Victoria CF - AS Celtas, Mér 16/12 · 20:15. Forza! 💙 #ASCeltas #MarexadaCeleste",
-  "desde": "2026-12-15T10:00:00+01:00",
-  "hasta": "2026-12-15T23:59:00+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "17909982579353243",
-  "creada": "2026-12-15T01:24:35.167843+01:00",
-  "publicada": "2026-12-15T10:02:56.295637+01:00"
- },
- {
-  "clave": "clasificacion-fortuna-Xornada 18",
-  "nombre": "clasificacion-fortuna-xornada-18-1797294275.jpg",
-  "sha": "3ee8a7a4d742496885ce08ac028a34946f776ec0",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/clasificacion-fortuna-xornada-18-1797294275.jpg",
-  "texto": "Así está a clasificación de LaLiga Hypermotion (Celta Fortuna) tras a xornada 18. 💙 #RCCelta #Celta #MarexadaCeleste",
-  "desde": "2026-12-15T19:00:00+01:00",
-  "hasta": "2026-12-15T23:59:00+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "17999148207110641",
-  "creada": "2026-12-15T01:24:37.561565+01:00",
-  "publicada": "2026-12-15T19:01:33.467382+01:00"
- },
- {
   "clave": "proximo-as-celtas-fem-hoxe-Mér 16/12 · 20:15",
   "nombre": "proximo-as-celtas-fem-hoxe-m-r-16-12-20-15-1797386028.jpg",
   "sha": "70a33dc3ddfad9828d88f84ba2055953329a913b",
@@ -125,5 +97,18 @@
   "creada": "2026-12-16T22:45:52.551266+01:00",
   "grupo": "final-as-celtas-fem",
   "publicada": "2026-12-16T22:46:08.410738+01:00"
+ },
+ {
+  "clave": "clasificacion-as-celtas-fem-Xornada 13",
+  "nombre": "clasificacion-as-celtas-fem-xornada-13-1797462789.jpg",
+  "sha": "9cc830b0023b80fa95a9889c37801c84aa05cfa2",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/clasificacion-as-celtas-fem-xornada-13-1797462789.jpg",
+  "texto": "Así está a clasificación de Segunda Federación Femenina (AS Celtas) tras a xornada 13. 💙 #ASCeltas #MarexadaCeleste",
+  "desde": "2026-12-17T19:00:00+01:00",
+  "hasta": "2026-12-17T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-17T00:13:11.383064+01:00"
  }
 ]

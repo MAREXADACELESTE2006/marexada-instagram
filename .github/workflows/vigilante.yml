@@ -1,0 +1,35 @@
+name: Vigilante del motor
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"         # cada 3 horas: avisa SOLO si el motor lleva horas sin funcionar o falla una y otra vez
+    - cron: "5 7 * * 1"            # lunes 07:05 UTC (08:05 / 09:05 en Galicia): mensaje «todo en orden» para saber que el vigilante está vivo
+  workflow_dispatch:               # botón «Run workflow»: manda un informe para probar que llega a Telegram
+    inputs:
+      informe:
+        description: "Mandar el informe «todo en orden» aunque no haya problemas"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read                    # para leer el historial de ejecuciones del motor
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Vigilar el motor
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INFORME: ${{ (github.event_name == 'workflow_dispatch' && inputs.informe) || github.event.schedule == '5 7 * * 1' }}
+          UMBRAL_HORAS: ${{ vars.UMBRAL_HORAS }}            # opcional: horas sin ejecución correcta antes de avisar (por defecto 9)
+          FALLOS_SEGUIDOS: ${{ vars.FALLOS_SEGUIDOS }}      # opcional: ejecuciones fallidas seguidas antes de avisar (por defecto 6)
+        run: python vigilante.py

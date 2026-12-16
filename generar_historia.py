@@ -1056,12 +1056,7 @@ def partemedico(datos):
         acento = VERDE_ALTA if alta else AZUL
         cap = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         cd = ImageDraw.Draw(cap)
-        if alta:                                  # v104: el alta destaca mucho más (verde intenso, borde y brillo)
-            brillo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            ImageDraw.Draw(brillo).rounded_rectangle([36, y - 4, W - 36, y + ph - 6], 18, fill=(40, 200, 110, 120))
-            img.alpha_composite(brillo.filter(ImageFilter.GaussianBlur(14))) if img.mode == "RGBA" else img.paste(brillo.filter(ImageFilter.GaussianBlur(14)), (0, 0), brillo.filter(ImageFilter.GaussianBlur(14)))
-        cd.rounded_rectangle([40, y, W - 40, y + ph - 10], 14, fill=(22, 140, 80, 200) if alta else (255, 255, 255, 30),
-                             outline=(150, 240, 190, 255) if alta else None, width=3)
+        cd.rounded_rectangle([40, y, W - 40, y + ph - 10], 14, fill=(VERDE_ALTA + (46,)) if alta else (255, 255, 255, 30))
         cd.rounded_rectangle([40, y, 50, y + ph - 10], 5, fill=acento + (255,))        # barra de acento a la izquierda
         img.paste(cap, (0, 0), cap)
         d = ImageDraw.Draw(img)
@@ -1097,14 +1092,20 @@ def partemedico(datos):
             d.text((175, yy), l, font=fd, fill=(214, 228, 246))
             yy += 31
         if x.get("observaciones") and yy + 28 < y + ph - 10:
-            d.text((175, yy + 2), x["observaciones"], font=fit(d, x["observaciones"], 22, 640, 18), fill=(220, 255, 232) if alta else acento)
+            d.text((175, yy + 2), x["observaciones"], font=fit(d, x["observaciones"], 22, 640, 18), fill=acento)
         if alta:
-            center(d, y + 18, "ALTA", font(34), fill=WHITE, x=915)                   # v104: en blanco y más grande sobre el verde
+            center(d, y + 26, "ALTA", font(22), fill=VERDE_ALTA, x=915)
             fa = x.get("fecha_alta")
-            center(d, y + 54, _fecha_corta(fa) if fa else "MÉDICA", font(30), fill=WHITE, x=915)      # v104: sin «tras N días» (no interesa)
+            center(d, y + 54, _fecha_corta(fa) if fa else "MÉDICA", font(30), fill=WHITE, x=915)
+            baixa = _dias_baixa(x.get("fecha"), fa or datos.get("hoy") or "")
+            if baixa:
+                center(d, y + 100, "tras " + baixa, font_m(24), fill=(200, 218, 240), x=915)
         else:
             center(d, y + 26, "DENDE", font(22), fill=AZUL, x=915)
-            center(d, y + 54, _fecha_corta(x.get("fecha")) or "—", font(30), fill=WHITE, x=915)          # v101: sin fecha de lesión -> «—»  ·  v104: sin «N días»
+            center(d, y + 54, _fecha_corta(x.get("fecha")) or "—", font(30), fill=WHITE, x=915)          # v101: sin fecha de lesión -> «—»
+            baixa = _dias_baixa(x.get("fecha"), datos.get("hoy") or "")
+            if baixa:
+                center(d, y + 100, baixa, font_m(24), fill=(200, 218, 240), x=915)
     pie(img, d)
     return img
 

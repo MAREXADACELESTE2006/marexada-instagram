@@ -848,6 +848,440 @@ def renovacion(datos):
     return img
 
 
+# ---------------------------------------------------------------- FAITE SOCIO (v110): aviso cada 15 días, con 5 estilos que van rotando
+CTA_TEXTO = "ou mira como facerte socio na nosa web"
+ROJO_PENA_FS = (222, 36, 50)
+
+
+def titulo_pro(img, xy, texto, f, arriba=(255, 255, 255), abajo=CELESTE, sombra=ROJO_PENA_FS, desp=11, contorno=True):
+    """Titular grande con relleno en degradado, sombra de color desplazada y contorno blanco fino (aspecto de cartel deportivo)."""
+    x, y = xy
+    capa_s = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(capa_s).text((x + desp, y + desp), texto, font=f, fill=sombra + (245,))
+    img.alpha_composite(capa_s)
+    mascara = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mascara).text((x, y), texto, font=f, fill=255)
+    caja = mascara.getbbox()
+    if not caja:
+        return
+    grad = Image.new("RGB", (W, H))
+    dg = ImageDraw.Draw(grad)
+    t0, t1 = caja[1], caja[3]
+    for yy in range(max(0, t0 - 2), min(H, t1 + 2)):
+        k = min(1.0, max(0.0, (yy - t0) / max(1, t1 - t0)))
+        dg.line([(0, yy), (W, yy)], fill=tuple(int(a + (b - a) * k) for a, b in zip(arriba, abajo)))
+    capa = Image.new("RGBA", (W, H))
+    capa.paste(grad, (0, 0), mascara)
+    img.alpha_composite(capa)
+    if contorno:
+        borde = Image.new("RGBA", (W, H))
+        ImageDraw.Draw(borde).text((x, y), texto, font=f, fill=(0, 0, 0, 0), stroke_width=3, stroke_fill=(255, 255, 255, 215))
+        borde.putalpha(Image.composite(Image.new("L", (W, H), 0), borde.split()[3], mascara))
+        img.alpha_composite(borde)
+
+
+def _avion(d, x, y, t=1.0, fill=NAVY):
+    """Avión de papel (icono de mensaje directo) dibujado a mano: no depende de ninguna fuente."""
+    pts = [(0, 20), (52, 0), (34, 48), (22, 30)]
+    d.polygon([(x + a * t, y + b * t) for a, b in pts], fill=fill)
+    d.line([(x + 22 * t, y + 30 * t), (x + 52 * t, y + 0)], fill=(255, 255, 255), width=max(2, int(3 * t)))
+
+
+def _banda_fs(img, y, texto, color, tcol, tam=200, angulo=-3):
+    ban = Image.new("RGBA", (W + 300, int(tam * 1.05)))
+    db = ImageDraw.Draw(ban)
+    db.rectangle([0, int(tam * 0.1), W + 300, int(tam * 0.98)], fill=color + (255,))
+    for xx in range(-200, W + 500, 46):                                              # rayado diagonal fino
+        db.line([(xx, int(tam * 0.98)), (xx + 90, int(tam * 0.1))], fill=(255, 255, 255, 22), width=8)
+    fv = f_big(tam)
+    db.text(((W + 300 - db.textlength(texto, font=fv)) / 2, -int(tam * 0.08)), texto, font=fv, fill=tcol)
+    ban = ban.rotate(angulo, resample=Image.BICUBIC, expand=True)
+    sombra = Image.new("RGBA", ban.size)
+    sombra.paste((0, 0, 0, 150), (0, 10), ban.split()[3])
+    img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(10)), ((W - ban.width) // 2, y))
+    img.alpha_composite(ban, ((W - ban.width) // 2, y))
+
+
+def _cta_md(img, y):
+    """Botón «ESCRÍBENOS POR MD» (celeste, con el avión) y debajo «ou mira como facerte socio na nosa web»."""
+    d = ImageDraw.Draw(img)
+    f = f_pop(46, "Bold")
+    t = "ESCRÍBENOS POR MD"
+    w = ancho(d, t, f) + 150
+    x0 = (W - w) / 2
+    halo = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(halo).rounded_rectangle([x0 - 10, y - 6, x0 + w + 10, y + 106], 56, fill=CELESTE + (90,))
+    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(16)))
+    sombra = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(sombra).rounded_rectangle([x0 + 4, y + 14, x0 + w + 4, y + 114], 50, fill=(0, 0, 0, 150))
+    img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([x0, y, x0 + w, y + 100], 50, fill=CELESTE, outline=BLANCO, width=4)
+    _avion(d, x0 + 38, y + 26, 1.0)
+    d.text((x0 + 108, y + 24), t, font=f, fill=NAVY)
+    centrado(d, y + 130, CTA_TEXTO, f_pop(34, "Medium"), fill=BLANCO)
+    return y + 190
+
+
+def _marca_agua_pena(img, y, lado=940, alpha=0.18):
+    try:
+        e = Image.open(os.path.join(A, "marca", "escudo_marexada.png")).convert("RGBA")
+        e = e.crop(e.getbbox()).resize((lado, lado), Image.LANCZOS)
+        e.putalpha(e.split()[3].point(lambda v: int(v * alpha)))
+        img.alpha_composite(e, ((W - lado) // 2, y))
+    except OSError:
+        pass
+
+
+def _cunas(img, a=60, b=95):
+    luces = Image.new("RGBA", (W, H))
+    dl = ImageDraw.Draw(luces)
+    dl.polygon([(0, 0), (540, 0), (0, 920)], fill=CELESTE + (a,))
+    dl.polygon([(W, 0), (W, 760), (480, 0)], fill=ROJO_PENA_FS + (b,))
+    img.alpha_composite(luces.filter(ImageFilter.GaussianBlur(3)))
+
+
+# ---- 1. GRADA
+def _fs_grada(datos):
+    img = lienzo("balaidos_liga.jpeg", 1250, 0.5)
+    _cunas(img)
+    suelo(img)
+    _marca_agua_pena(img, 330, 960, 0.20)
+    cabecera(img, "A PEÑA", escudo_del_dia(datos))
+    d = ImageDraw.Draw(img)
+    f = f_big(380)
+    titulo_pro(img, ((W - ancho(d, "FAITE", f)) / 2, 270), "FAITE", f)
+    _banda_fs(img, 655, "SOCIO!", ROJO_PENA_FS, BLANCO, tam=260)
+    d = ImageDraw.Draw(img)
+    ft = f_pop(36, "Bold")
+    t = "DESDE 2006  ·  AFOUTEZA E CORAZÓN"
+    texto_sombra(img, ((W - ancho(d, t, ft)) / 2, 990), t, ft, fill=CELESTE, sombra=230, desenfoque=7)
+    destellos(img, "grada" + datos.get("hoy", ""), zona=(40, 220, 1040, 1000), n=14)
+    _cta_md(img, 1210)
+    pie(img)
+    return img
+
+
+# ---- 2. CARNÉ (réplica del carné real de la peña, con nombre de ejemplo y el QR de la web)
+def _tempada(hoy=None):
+    hoy = hoy or datetime.date.today()
+    a = hoy.year if hoy.month >= 7 else hoy.year - 1
+    return f"{a % 100:02d}/{(a + 1) % 100:02d}"
+
+
+def _carne(hoy=None, nombre="MAREXADA", apellidos="CELESTE", num="00"):
+    """Carné de socio a 960x606, como el real: cabecera celeste con el escudo, cuerpo azul sobre la grada, nombre, nº de socio, tempada y QR."""
+    k = 960 / 665.0
+    cw, ch = 960, int(420 * k)
+    S = lambda v: int(v * k)
+    c = Image.new("RGBA", (cw, ch))
+    # cuerpo: la grada (tifo) teñida de azul
+    try:
+        f = Image.open(os.path.join(A, "fondos", "balaidos_liga.jpeg")).convert("RGB")
+        kk = max(cw / f.width, ch / f.height)
+        f = f.resize((int(f.width * kk) + 1, int(f.height * kk) + 1), Image.LANCZOS)
+        f = f.crop(((f.width - cw) // 2, int((f.height - ch) * 0.55), (f.width - cw) // 2 + cw, int((f.height - ch) * 0.55) + ch))
+    except OSError:
+        f = Image.new("RGB", (cw, ch), (20, 50, 100))
+    f = Image.blend(f, Image.new("RGB", f.size, (14, 44, 104)), 0.62)
+    c.paste(f, (0, 0))
+    dc = ImageDraw.Draw(c)
+    # cabecera celeste (degradado) + filetes blanco y rojo
+    for y in range(S(112)):
+        t = y / S(112)
+        dc.line([(0, y), (cw, y)], fill=(int(212 - 70 * t), int(232 - 50 * t), int(250 - 14 * t), 255))
+    dc.rectangle([0, S(111), cw, S(115)], fill=(255, 255, 255, 255))
+    dc.rectangle([0, S(115), cw, S(122)], fill=ROJO_PENA_FS + (255,))
+    # escudo
+    try:
+        e = Image.open(os.path.join(A, "marca", "escudo_marexada.png")).convert("RGBA")
+        e = e.crop(e.getbbox())
+        e.thumbnail((S(94), S(94)), Image.LANCZOS)
+        c.alpha_composite(e, (S(14) + (S(94) - e.width) // 2, S(9) + (S(94) - e.height) // 2))
+    except OSError:
+        pass
+    dc = ImageDraw.Draw(c)
+    fh = f_pop(S(35), "Bold")
+    dc.text((S(128), S(21)), "MAREXADA", font=fh, fill=(24, 56, 112))
+    dc.text((S(128) + dc.textlength("MAREXADA ", font=fh), S(21)), "CELESTE", font=fh, fill=(70, 130, 205))
+    dc.text((S(128), S(72)), "PEÑA CELTISTA · DENDE 2006", font=f_pop(S(12), "Bold"), fill=(24, 56, 112))
+    # nombre y apellidos
+    dc.text((S(30), S(134)), nombre, font=f_pop(S(46), "Bold"), fill=(255, 255, 255))
+    ap = apellidos
+    fa = f_pop(S(34), "Bold")
+    while dc.textlength(ap, font=fa) > S(430) and fa.size > 18:
+        fa = f_pop(fa.size - 2, "Bold")
+    dc.text((S(30), S(190)), ap, font=fa, fill=(138, 198, 240))
+    # cajas: nº de socio y tempada
+    for x0, grande, pequeno in ((28, num, "Nº DE SOCIO"), (198, _tempada(hoy), "TEMPADA")):
+        dc.rounded_rectangle([S(x0), S(252), S(x0 + 154), S(338)], S(22), fill=(255, 255, 255, 255))
+        fg = f_pop(S(42), "Bold")
+        dc.text((S(x0 + 77) - dc.textlength(grande, font=fg) / 2, S(262)), grande, font=fg, fill=(20, 44, 100))
+        fp = f_pop(S(11), "Bold")
+        dc.text((S(x0 + 77) - dc.textlength(pequeno, font=fp) / 2, S(311)), pequeno, font=fp, fill=(60, 120, 200))
+    # QR de la web
+    dc.rounded_rectangle([S(482), S(248), S(634), S(398)], S(26), fill=(255, 255, 255, 255))
+    try:
+        q = Image.open(os.path.join(A, "marca", "qr_web.png")).convert("RGB")
+        lado = S(112)
+        q = q.resize((lado, lado), Image.NEAREST)
+        c.paste(q, (S(482) + (S(152) - lado) // 2, S(248) + (S(150) - lado) // 2))
+    except OSError:
+        pass
+    # lema
+    dc.rectangle([S(28), S(369), S(56), S(373)], fill=ROJO_PENA_FS + (255,))
+    ff = f_pop(S(15), "Bold")
+    x = S(68)
+    for ch_ in "AFOUTEZA E CORAZÓN":                                                  # texto con letras separadas, como en el carné
+        dc.text((x, S(360)), ch_, font=ff, fill=(255, 255, 255))
+        x += dc.textlength(ch_, font=ff) + S(2.4)
+    # esquinas redondeadas
+    m = Image.new("L", (cw, ch), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, cw - 1, ch - 1], S(26), fill=255)
+    out = Image.new("RGBA", (cw, ch))
+    out.paste(c, (0, 0), m)
+    ImageDraw.Draw(out).rounded_rectangle([0, 0, cw - 1, ch - 1], S(26), outline=(255, 255, 255, 235), width=4)
+    brillo = Image.new("RGBA", (cw, ch))                                              # brillo diagonal
+    ImageDraw.Draw(brillo).polygon([(300, 0), (470, 0), (230, ch), (60, ch)], fill=(255, 255, 255, 30))
+    brillo.putalpha(Image.composite(brillo.split()[3], Image.new("L", (cw, ch), 0), m))
+    out.alpha_composite(brillo)
+    return out
+
+
+def _fs_carne(datos):
+    img = lienzo("fondo_alineacion_balaidos.jpg", 900, 0.5, desenfoque=16)
+    _cunas(img, 70, 100)
+    suelo(img)
+    cabecera(img, "A PEÑA", escudo_del_dia(datos))
+    d = ImageDraw.Draw(img)
+    f = f_big(200)
+    titulo_pro(img, ((W - ancho(d, "O TEU CARNÉ", f)) / 2, 270), "O TEU CARNÉ", f, desp=9)
+    d = ImageDraw.Draw(img)
+    centrado(d, 478, "ESTÁ ESPERÁNDOTE", f_pop(46, "Bold"), fill=CELESTE)
+    c = _carne().rotate(5, resample=Image.BICUBIC, expand=True)
+    c = c.resize((int(c.width * 0.94), int(c.height * 0.94)), Image.LANCZOS)
+    y0 = 560
+    halo = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(halo).rounded_rectangle([(W - c.width) // 2, y0 + 30, (W + c.width) // 2, y0 + c.height - 30], 60, fill=CELESTE + (120,))
+    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(50)))
+    sombra = Image.new("RGBA", (W, H))
+    sombra.paste((0, 0, 0, 200), ((W - c.width) // 2 + 14, y0 + 26), c.split()[3])
+    img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(22)))
+    img.alpha_composite(c, ((W - c.width) // 2, y0))
+    destellos(img, "carne" + datos.get("hoy", ""), zona=(30, 520, 1050, y0 + c.height + 60), n=14)
+    _cta_md(img, 1270)
+    pie(img)
+    return img
+
+
+# ---- 3. SITIO LIBRE (nuevo): una grada de aficionados con UN asiento vacío iluminado: «FALTAS TI!»
+def _aficionado(capa, cx, cy, camisa, piel, bufanda=None, escala=1.0):
+    d = ImageDraw.Draw(capa)
+    s = escala
+    d.rounded_rectangle([cx - 62 * s, cy + 36 * s, cx + 62 * s, cy + 150 * s], int(40 * s), fill=camisa)           # hombros
+    d.rectangle([cx - 13 * s, cy + 18 * s, cx + 13 * s, cy + 46 * s], fill=piel)                                    # cuello
+    d.ellipse([cx - 31 * s, cy - 36 * s, cx + 31 * s, cy + 30 * s], fill=piel)                                      # cabeza
+    d.pieslice([cx - 33 * s, cy - 40 * s, cx + 33 * s, cy + 14 * s], 180, 360, fill=(40, 30, 28))                   # pelo
+    if bufanda:
+        d.rounded_rectangle([cx - 44 * s, cy + 40 * s, cx + 44 * s, cy + 62 * s], int(10 * s), fill=bufanda)
+        d.rectangle([cx + 14 * s, cy + 58 * s, cx + 34 * s, cy + 118 * s], fill=bufanda)
+
+
+def _asiento(capa, cx, cy, colores, brillo=False):
+    d = ImageDraw.Draw(capa)
+    d.rounded_rectangle([cx - 66, cy - 24, cx + 66, cy + 128], 30, fill=colores[0])                                   # respaldo
+    d.rounded_rectangle([cx - 66, cy + 112, cx + 66, cy + 150], 18, fill=colores[1])                                  # asiento
+    if brillo:
+        d.rounded_rectangle([cx - 52, cy - 12, cx + 52, cy + 108], 24, outline=(255, 255, 255, 255), width=5)
+
+
+def _fs_sitio(datos):
+    import random
+    rnd = random.Random(sum(map(ord, "sitio" + datos.get("hoy", ""))))
+    img = lienzo("balaidos_liga.jpeg", 1250, 0.5, desenfoque=10)
+    img.alpha_composite(Image.new("RGBA", (W, H), NAVY + (150,)))
+    _cunas(img, 45, 70)
+    suelo(img)
+    cabecera(img, "A PEÑA", escudo_del_dia(datos))
+    d = ImageDraw.Draw(img)
+    centrado(d, 250, "O TEU SITIO NA GRADA", f_pop(42, "Bold"), fill=CELESTE)
+    f = f_big(330)
+    while ancho(d, "FALTAS TI!", f) > W - 110 and f.size > 150:
+        f = f_big(f.size - 10)
+    titulo_pro(img, ((W - ancho(d, "FALTAS TI!", f)) / 2, 290), "FALTAS TI!", f, desp=12)
+    # grada: tres filas de aficionados; el asiento central de la fila del medio está vacío
+    filas = (665, 860, 1055)
+    columnas = [120 + 140 * i for i in range(7)]
+    camisas = ((120, 184, 238), (255, 255, 255), (222, 36, 50), (70, 130, 205), (138, 198, 240))
+    pieles = ((236, 196, 164), (208, 160, 124), (170, 120, 90), (240, 206, 178))
+    atras = Image.new("RGBA", (W, H))
+    for fy in filas:
+        for fx in columnas:
+            _asiento(atras, fx, fy, ((26, 66, 128, 255), (20, 52, 104, 255)))
+    img.alpha_composite(atras)
+    gente = Image.new("RGBA", (W, H))
+    for fy in filas:
+        for fx in columnas:
+            if fy == filas[1] and fx == columnas[3]:
+                continue
+            _aficionado(gente, fx + rnd.randint(-6, 6), fy + rnd.randint(-4, 4), rnd.choice(camisas) + (255,), rnd.choice(pieles) + (255,),
+                        bufanda=rnd.choice((None, (138, 198, 240, 255), (222, 36, 50, 255), (255, 255, 255, 255))), escala=0.98)
+    gente = Image.alpha_composite(gente, Image.new("RGBA", (W, H), NAVY + (0,)))
+    velo = Image.new("RGBA", (W, H), NAVY + (95,))                                   # los aficionados quedan un paso atrás
+    gente.alpha_composite(Image.composite(velo, Image.new("RGBA", (W, H)), gente.split()[3]))
+    img.alpha_composite(gente)
+    # foco de luz sobre el asiento vacío
+    cx, cy = columnas[3], filas[1]
+    foco = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(foco).polygon([(cx - 70, 560), (cx + 70, 560), (cx + 250, cy + 190), (cx - 250, cy + 190)], fill=(255, 255, 255, 60))
+    img.alpha_composite(foco.filter(ImageFilter.GaussianBlur(14)))
+    halo = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(halo).ellipse([cx - 190, cy - 130, cx + 190, cy + 230], fill=CELESTE + (150,))
+    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(40)))
+    libre = Image.new("RGBA", (W, H))
+    _asiento(libre, cx, cy, ((255, 255, 255, 255), (214, 236, 252, 255)), brillo=True)
+    img.alpha_composite(libre)
+    d = ImageDraw.Draw(img)
+    # etiqueta colgada «RESERVADO PARA TI»
+    etq = Image.new("RGBA", (360, 120))
+    de = ImageDraw.Draw(etq)
+    de.rounded_rectangle([0, 0, 359, 119], 26, fill=ROJO_PENA_FS + (255,), outline=BLANCO, width=5)
+    fr = f_big(66)
+    de.text((180 - de.textlength("RESERVADO", font=fr) / 2, 4), "RESERVADO", font=fr, fill=BLANCO)
+    de.text((180 - de.textlength("PARA TI", font=f_pop(34, "Bold")) / 2, 72), "PARA TI", font=f_pop(34, "Bold"), fill=BLANCO)
+    etq = etq.rotate(-8, resample=Image.BICUBIC, expand=True)
+    sb = Image.new("RGBA", (W, H))
+    ex, ey = cx + 120 - etq.width // 2, cy + 40                                       # la etiqueta cuelga junto al asiento: el asiento se ve entero
+    sb.paste((0, 0, 0, 170), (ex + 8, ey + 14), etq.split()[3])
+    img.alpha_composite(sb.filter(ImageFilter.GaussianBlur(10)))
+    img.alpha_composite(etq, (ex, ey))
+    destellos(img, "sitio" + datos.get("hoy", ""), zona=(cx - 300, cy - 200, cx + 300, cy + 180), n=10)
+    d = ImageDraw.Draw(img)
+    centrado(d, 1238, "Vén á Marexada Celeste: faite socio", f_pop(38, "Bold"), fill=BLANCO)
+    _cta_md(img, 1296)
+    pie(img)
+    return img
+
+
+# ---- 4. PREGUNTA
+def _signo(alto, alpha):
+    c = Image.new("RGBA", (W, H))
+    f = f_big(alto)
+    d = ImageDraw.Draw(c)
+    d.text(((W - d.textlength("?", font=f)) / 2 + 220, 80), "?", font=f, fill=(255, 255, 255, alpha // 3))
+    return c
+
+
+def _fs_pregunta(datos):
+    img = Image.new("RGBA", (W, H), NAVY + (255,))
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=(int(8 + 6 * t), int(22 + 22 * t), int(46 + 40 * t), 255))
+    luces = Image.new("RGBA", (W, H))
+    dl = ImageDraw.Draw(luces)
+    dl.polygon([(0, 0), (W, 0), (W, 520), (0, 1000)], fill=CELESTE + (160,))
+    dl.polygon([(0, 1000), (W, 520), (W, 760), (0, 1240)], fill=ROJO_PENA_FS + (215,))
+    img.alpha_composite(luces)
+    try:                                                                              # la grada se cuela entre las bandas
+        g = Image.open(os.path.join(A, "fondos", "fondo_gol.jpg")).convert("RGB")
+        kk = max(W / g.width, 700 / g.height)
+        g = g.resize((int(g.width * kk) + 1, int(g.height * kk) + 1), Image.LANCZOS).crop((0, 0, W, 700))
+        capa_g = Image.new("RGBA", (W, H))
+        capa_g.paste(g, (0, 1240), Image.linear_gradient("L").resize((W, 700)).point(lambda v: int(70 * (1 - v / 255))))
+        img.alpha_composite(capa_g)
+    except OSError:
+        pass
+    img.alpha_composite(_signo(1500, 180))
+    suelo(img)
+    cabecera(img, "A PEÑA", escudo_del_dia(datos))
+    d = ImageDraw.Draw(img)
+    f = f_big(215)
+    titulo_pro(img, ((W - ancho(d, "AÍNDA NON", f)) / 2, 285), "AÍNDA NON", f, arriba=(30, 60, 120), abajo=(8, 24, 56), sombra=(255, 255, 255), desp=8, contorno=False)
+    titulo_pro(img, ((W - ancho(d, "ES DA PEÑA?", f)) / 2, 480), "ES DA PEÑA?", f, desp=10)
+    d = ImageDraw.Draw(img)
+    centrado(d, 790, "ÚNETE Á MAREXADA CELESTE", f_pop(42, "Bold"), fill=BLANCO)
+    destellos(img, "preg" + datos.get("hoy", ""), zona=(40, 900, 1040, 1250), n=12)
+    _cta_md(img, 1230)
+    pie(img)
+    return img
+
+
+# ---- 5. CHAT (pantalla de mensajes directos)
+def _burbuja(img, x, y, texto, f, ancho_max, propia):
+    d = ImageDraw.Draw(img)
+    palabras, lineas, actual = texto.split(), [], ""
+    for p_ in palabras:
+        prueba = (actual + " " + p_).strip()
+        if ancho(d, prueba, f) > ancho_max and actual:
+            lineas.append(actual)
+            actual = p_
+        else:
+            actual = prueba
+    lineas.append(actual)
+    wmax = max(ancho(d, l, f) for l in lineas) + 70
+    alto = 40 + len(lineas) * (f.size + 14)
+    x0 = x - wmax if propia else x
+    capa = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(capa).rounded_rectangle([x0, y, x0 + wmax, y + alto], 44, fill=((46, 134, 230, 255) if propia else (240, 246, 255, 255)))
+    sombra = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(sombra).rounded_rectangle([x0 + 3, y + 12, x0 + wmax + 3, y + alto + 12], 44, fill=(0, 0, 0, 130))
+    img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(10)))
+    img.alpha_composite(capa)
+    d = ImageDraw.Draw(img)
+    for i, l in enumerate(lineas):
+        d.text((x0 + 35, y + 22 + i * (f.size + 14)), l, font=f, fill=(BLANCO if propia else NAVY))
+    return y + alto
+
+
+def _fs_chat(datos):
+    img = lienzo("balaidos_liga.jpeg", 1300, 0.5, desenfoque=16)
+    img.alpha_composite(Image.new("RGBA", (W, H), NAVY + (110,)))
+    _cunas(img, 40, 60)
+    suelo(img)
+    cabecera(img, "A PEÑA", escudo_del_dia(datos))
+    d = ImageDraw.Draw(img)
+    f = f_big(175)
+    titulo_pro(img, ((W - ancho(d, "É TAN FÁCIL", f)) / 2, 270), "É TAN FÁCIL", f, desp=8)
+    titulo_pro(img, ((W - ancho(d, "COMO ISTO", f)) / 2, 430), "COMO ISTO", f, arriba=(214, 236, 252), abajo=CELESTE, sombra=(20, 60, 130), desp=8)
+    # cabecera del chat: avatar, nombre y estado
+    cristal(img, (60, 640, W - 60, 770), 36, relleno=(10, 30, 64, 235), borde=(150, 205, 250, 150))
+    try:
+        e = Image.open(os.path.join(A, "marca", "escudo_marexada.png")).convert("RGBA")
+        e = e.crop(e.getbbox())
+        e.thumbnail((96, 96), Image.LANCZOS)
+        img.alpha_composite(e, (92, 657))
+    except OSError:
+        pass
+    d = ImageDraw.Draw(img)
+    d.text((214, 665), "marexadaceleste", font=f_pop(40, "Bold"), fill=BLANCO)
+    d.ellipse([216, 723, 236, 743], fill=(60, 210, 120))
+    d.text((248, 716), "Peña celtista · Activa agora", font=f_pop(27, "Medium"), fill=SUAVE)
+    f2 = f_pop(40, "Medium")
+    y = _burbuja(img, W - 70, 820, "Ola! Quero facerme socio da peña", f2, 700, True)
+    try:
+        e2 = Image.open(os.path.join(A, "marca", "escudo_marexada.png")).convert("RGBA")
+        e2 = e2.crop(e2.getbbox())
+        e2.thumbnail((92, 92), Image.LANCZOS)
+        img.alpha_composite(e2, (60, int(y + 44)))
+    except OSError:
+        pass
+    y2 = _burbuja(img, 175, y + 34, "Benvido á Marexada Celeste! Dinos o teu nome e xa che contamos todo", f2, 640, False)
+    y3 = _burbuja(img, W - 70, y2 + 34, "Perfecto, grazas!", f2, 600, True)
+    d = ImageDraw.Draw(img)
+    _cta_md(img, max(y3 + 60, 1250))
+    pie(img)
+    return img
+
+
+FS_ESTILOS = (_fs_grada, _fs_carne, _fs_sitio, _fs_pregunta, _fs_chat)
+
+
+def faite_socio(datos):
+    """Aviso «Faite socio» (cada 15 días). El estilo rota: datos['estilo'] = nº de aviso (0, 1, 2…), así no sale dos veces la misma imagen seguida."""
+    return FS_ESTILOS[int(datos.get("estilo") or 0) % len(FS_ESTILOS)](datos)
+
+
 # ---------------------------------------------------------------- PIES (texto que acompaña a cada publicación, sempre en galego)
 def _hashtag(slug):
     import unicodedata
@@ -921,7 +1355,7 @@ def pie_feed(datos):
     return ""
 
 
-RENDER = {"resultado": resultado, "convocatoria": convocatoria, "partemedico": partemedico, "alta": alta, "fichaje": fichaje}
+RENDER = {"resultado": resultado, "convocatoria": convocatoria, "partemedico": partemedico, "alta": alta, "fichaje": fichaje, "faitesocio": faite_socio}
 
 
 def generar(ruta_json, salida):

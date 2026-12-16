@@ -316,7 +316,7 @@ def generar(ruta_json, salida=None):
     HISTORIA._TIPO_FONDO = datos.get("tipo")
     HISTORIA._FOTO_ESPECIAL = foto_especial(datos)
     HISTORIA.USO_FOTOS, HISTORIA.ULTIMA_ETIQUETA = False, None     # v80: se ponen a True/valor al dibujar caras (diario.py los lee para el crédito y la etiqueta)
-    if datos["tipo"] in ("partemedico", "alta", "fichaje"):                   # v105: parte médico y altas con el diseño nuevo, en formato historia
+    if datos["tipo"] in ("partemedico", "alta", "fichaje", "faitesocio"):                   # v105: parte médico y altas con el diseño nuevo, en formato historia
         import feed
         if datos["tipo"] == "alta" and datos.get("diagnostico"):
             import parte_gl

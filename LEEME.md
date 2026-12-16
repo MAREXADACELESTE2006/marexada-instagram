@@ -1,7 +1,31 @@
-# Marexada Celeste · Instagram automático · v107
+# Marexada Celeste · Instagram automático · v110
 
 Diseños de partido + lector de la web del club (rccelta.es).
 Descubre las noticias del club, genera las historias y las publica en Instagram (ver las novedades de cada versión).
+
+## Novedades v110 (aviso «Faite socio» cada 15 días con 5 estilos; historias antiguas como siempre)
+- **Las historias antiguas (convocatoria, alineación, previa, próximo partido, resultado, gol, clasificación, entradas, cumpleaños, efemérides…) vuelven a ser exactamente las de la v102**: `generar_historia.py` es el de la v102. (En la v109 se les había dado el estilo nuevo y se ha deshecho.)
+- **Aviso «Faite socio» cada 15 días** (`feed.py` + `diario.py`): una historia a las 19:00 con el botón **«ESCRÍBENOS POR MD»** y «ou mira como facerte socio na nosa web». **5 estilos que rotan** para que no se repita la imagen: 
+  1. *Grada*: «FAITE SOCIO!» sobre la afición. 
+  2. *Carné*: réplica del carné real de la peña (cabecera con el escudo, nombre, nº de socio, tempada y **QR de la web**), con nombre de ejemplo «MAREXADA CELESTE» y nº 00; la tempada se calcula sola (26/27, 27/28…). 
+  3. *Sitio libre*: una grada de aficionados con un asiento vacío y «RESERVADO PARA TI» — «FALTAS TI!». 
+  4. *Pregunta*: «AÍNDA NON ES DA PEÑA?». 
+  5. *Chat*: «É TAN FÁCIL COMO ISTO», con una conversación de mensajes directos. 
+  - Se apunta en `estado/faite_socio.json` cuándo salió el último y cuál toca. Variable de GitHub `FAITE_SOCIO_DIAS` (por defecto 15; `0` lo apaga).
+  - El QR del carné (`assets/marca/qr_web.png`) apunta a https://marexadaceleste.com y está comprobado que se lee. Si cambia la web, hay que generar otro.
+- Incluye todo lo anterior (vigilante de la v108, fichajes y renovaciones, parte médico y altas con diseño nuevo).
+- Archivos nuevos: `vigilante.py`, `.github/workflows/vigilante.yml`, `assets/marca/qr_web.png`. Cambiados: `diario.py`, `feed.py`, `generar.py`, `generar_historia.py`, `.github/workflows/diario.yml`, `LEEME.md`.
+
+## Novedades v108 (vigilante: aviso si el motor deja de funcionar)
+- **Vigilante del motor** (`vigilante.py` + `.github/workflows/vigilante.yml`, nuevos). Corre aparte cada 3 horas, mira el historial de «Historias diarias (revisión)» en GitHub y manda un mensaje por Telegram si:
+  - lleva **más de 9 horas sin ninguna ejecución correcta** (GitHub no lanza el horario, cron-job.org ha dejado de avisar, el flujo se ha desactivado…), o
+  - las **últimas 6 ejecuciones han fallado** seguidas.
+  - Mientras el problema siga, repite el aviso cada 3 horas. **Sin mensaje = todo bien.**
+  - Cada **lunes** manda un «✅ el motor funciona» (con las ejecuciones correctas de las últimas 24 h) para saber que el propio vigilante está vivo. También puedes lanzarlo a mano: *Actions → Vigilante del motor → Run workflow* (manda ese informe, para probar que llega).
+  - Cambiar los umbrales (opcional): variables de GitHub `UMBRAL_HORAS` y `FALLOS_SEGUIDOS`.
+  - No necesita secretos nuevos: usa `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID`, los mismos del motor.
+- Con esto el motor avisa de **cuatro cosas**: no arranca o falla seguido (vigilante), una ejecución completa falla (aviso de siempre), el token de Instagram deja de valer y una fuente lleva horas caída (v103).
+- Archivos nuevos: `vigilante.py`, `.github/workflows/vigilante.yml`. Cambiado: `LEEME.md`.
 
 ## Novedades v107 (fichajes, renovaciones, cesiones y salidas)
 - **Historias de mercado** (`fichajes.py`, nuevo): en cada revisión completa, el motor mira las últimas noticias de rccelta.es (primer equipo y Celta Fortuna), reconoce las de **fichaje, renovación, cesión o salida** de los últimos 2 días y saca una historia por cada una, con el diseño del parte médico:

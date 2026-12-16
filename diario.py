@@ -200,6 +200,32 @@ def telegram_texto(texto):
         return False
 
 
+# ---------------------------------------------------------------- v108: aviso «Faite socio» cada 15 días (5 estilos que rotan)
+FAITE_SOCIO_ESTADO = os.path.join(BASE, "estado", "faite_socio.json")
+FAITE_SOCIO_DIAS = int(os.environ.get("FAITE_SOCIO_DIAS") or "15")
+
+
+def preparar_faite_socio(datos, d_datos, hoy, sin_estado):
+    """Si toca (han pasado FAITE_SOCIO_DIAS días desde el último aviso, o es el primero), crea faite_socio.json en la carpeta de datos con el
+    estilo que corresponde (rota entre los 5). El motor lo guarda en estado/faite_socio.json cuando sale. FAITE_SOCIO_DIAS=0 lo apaga."""
+    if FAITE_SOCIO_DIAS <= 0:
+        return None
+    st = {} if sin_estado else (cargar(FAITE_SOCIO_ESTADO) or {})
+    ultima = None
+    try:
+        ultima = datetime.date.fromisoformat(st.get("ultima", ""))
+    except ValueError:
+        pass
+    if ultima is not None and (hoy - ultima).days < FAITE_SOCIO_DIAS:
+        return None
+    n = int(st.get("n") or 0)
+    dato = {"tipo": "faitesocio", "estilo": n, "hoy": hoy.isoformat(), "n": n}
+    os.makedirs(d_datos, exist_ok=True)
+    json.dump(dato, open(os.path.join(d_datos, "faite_socio.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    datos["faite_socio.json"] = dato
+    return dato
+
+
 def hay_partido_cerca(hoy):
     """Modo rápido: ¿hay un partido del Celta, del Fortuna o del AS Celtas ayer, hoy o en los próximos 2 días? Sin agenda guardada, sí."""
     ag = cargar(AGENDA)
@@ -577,6 +603,10 @@ def plan(hoy, datos, avisos):
         add(f"clasificacion-baloncesto-fem-{cb['jornada']}", "clasificacion_baloncesto_fem.json", "mañana", "13:00",
             f"Así está a clasificación da Liga Femenina Endesa tras a {cb['jornada'].lower()}.{donde} 🏀 💙 {etiquetas('baloncesto-fem')}")
     # Parte médico: sale una historia cuando el parte cambia (entra o sale alguien, o cambia un diagnóstico).
+    if datos.get("faite_socio.json"):                                                              # v108: aviso «Faite socio» (cada 15 días)
+        fs = datos["faite_socio.json"]
+        add(f"faite-socio-{fs.get('hoy')}", "faite_socio.json", "tarde", "19:00",
+            "💙 Aínda non es da peña? Faite socio da Marexada Celeste: escríbenos por MD ou mira como facelo na nosa web, marexadaceleste.com " + HASHTAGS)
     for fichero in sorted(f for f in datos if re.fullmatch(r"fichajes_.+\.json", f)):          # v107: fichajes, renovaciones, cesiones y salidas
         d = datos[fichero] or {}
         if d.get("tipo") != "fichaje" or not d.get("nombre"):
@@ -1013,6 +1043,7 @@ def main():
     estado = cargar(ESTADO) or {}
     global DECISIONES_PARTE
     snap_parte = {} if (a.offline or a.sin_estado) else migrar_parte(datos, estado, hoy)      # v104
+    preparar_faite_socio(datos, d_datos, hoy, a.offline or a.sin_estado)                            # v108
     snap_nuevo, DECISIONES_PARTE = (snap_parte, None) if (a.offline or a.sin_estado) else novedades_parte(datos, snap_parte, d_datos, hoy)   # v105
     historias = []
     controles = []
@@ -1117,6 +1148,11 @@ def main():
             estado[clave_resumen] = hoy.isoformat()
         for h in historias:
             estado[h["clave"]] = hoy.isoformat()
+        for h in historias:                                        # v108: cuándo salió el último «Faite socio» y cuál toca después
+            if h["clave"].startswith("faite-socio-"):
+                os.makedirs(os.path.dirname(FAITE_SOCIO_ESTADO), exist_ok=True)
+                n_ = int((datos.get("faite_socio.json") or {}).get("n") or 0)
+                json.dump({"ultima": hoy.isoformat(), "n": n_ + 1}, open(FAITE_SOCIO_ESTADO, "w", encoding="utf-8"))
         for clave, *_ in feeds:                                    # v104: feed
             estado[clave] = hoy.isoformat()
         os.makedirs(os.path.dirname(PARTE_FEED), exist_ok=True)

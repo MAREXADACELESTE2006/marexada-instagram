@@ -1,5 +1,10 @@
 {
  "celta": {
+  "alvaro nunez": {
+   "nombre": "Álvaro Núñez",
+   "diag": "apendicitis",
+   "alta": false
+  },
   "iago aspas": {
    "nombre": "Iago Aspas",
    "diag": "rotura fibrilar bajo grado biceps femoral derecho",
@@ -9,11 +14,6 @@
    "nombre": "Sebastián Cáceres",
    "diag": "rotura fibrilar grado i biceps femoral der",
    "alta": false
-  },
-  "alvaro nunez": {
-   "nombre": "Álvaro Núñez",
-   "diag": "apendicitis",
-   "alta": false
   }
  },
  "fortuna": {
@@ -21,11 +21,6 @@
    "nombre": "Anxo Rodríguez",
    "diag": "rotura fibrilar en biceps femoral izquierdo",
    "alta": false
-  },
-  "hugo cuenca": {
-   "nombre": "Hugo Cuenca",
-   "diag": "cuadro gripal",
-   "alta": true
   },
   "seyni ndiaye": {
    "nombre": "Seyni Ndiaye",

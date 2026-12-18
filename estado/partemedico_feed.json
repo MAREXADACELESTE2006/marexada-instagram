@@ -17,15 +17,15 @@
   }
  },
  "fortuna": {
-  "hugo cuenca": {
-   "nombre": "Hugo Cuenca",
-   "diag": "cuadro gripal",
-   "alta": true
-  },
   "anxo rodriguez": {
    "nombre": "Anxo Rodríguez",
    "diag": "rotura fibrilar en biceps femoral izquierdo",
    "alta": false
+  },
+  "hugo cuenca": {
+   "nombre": "Hugo Cuenca",
+   "diag": "cuadro gripal",
+   "alta": true
   },
   "seyni ndiaye": {
    "nombre": "Seyni Ndiaye",

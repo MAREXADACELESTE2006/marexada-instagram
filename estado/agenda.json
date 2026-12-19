@@ -1,5 +1,5 @@
 {
- "actualizada": "2026-12-18",
+ "actualizada": "2026-12-19",
  "partidos": [
   {
    "equipo": "as_celtas_fem",
@@ -9,6 +9,11 @@
   {
    "equipo": "as_celtas_fem",
    "fecha": "2027-01-10",
+   "hora": null
+  },
+  {
+   "equipo": "baloncesto_fem",
+   "fecha": "2026-12-13",
    "hora": null
   },
   {

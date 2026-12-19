@@ -21,10 +21,11 @@
   "texto": "Mañá xogamos! Celta - Atlético Madrid, Dom 20/12 · 16:15. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-19T10:00:00+01:00",
   "hasta": "2026-12-19T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-19T02:30:48.252814+01:00"
+  "id": "18075311567505929",
+  "creada": "2026-12-19T02:30:48.252814+01:00",
+  "publicada": "2026-12-19T10:01:21.680779+01:00"
  },
  {
   "clave": "proximo-baloncesto-fem-hoxe-Sáb 19/12 · 19:00",
@@ -34,9 +35,10 @@
   "texto": "Hoxe xogamos! Celta Femxa Zorka - Meins Avenida, Sáb 19/12 · 19:00. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
   "desde": "2026-12-19T10:00:00+01:00",
   "hasta": "2026-12-19T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
-  "creada": "2026-12-19T02:30:50.106525+01:00"
+  "id": "18133997224870206",
+  "creada": "2026-12-19T02:30:50.106525+01:00",
+  "publicada": "2026-12-19T10:01:30.832548+01:00"
  }
 ]

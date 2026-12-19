@@ -1,5 +1,10 @@
 {
  "celta": {
+  "borja iglesias": {
+   "nombre": "Borja Iglesias",
+   "diag": "molestias gemelo soleo izquierdo",
+   "alta": false
+  },
   "alvaro nunez": {
    "nombre": "Álvaro Núñez",
    "diag": "apendicitis",
@@ -53,6 +58,7 @@
   "pablo gavian": "Rotura ligamento cruzado anterior rodilla derecha",
   "bernard somuah": "Rotura de la sindesmosis en el tobillo izquierdo",
   "anthony khayat": "Rotura ligamento cruzado anterior rodilla izq",
-  "anxo rodriguez": "Rotura fibrilar en bíceps femoral izquierdo"
+  "anxo rodriguez": "Rotura fibrilar en bíceps femoral izquierdo",
+  "borja iglesias": "Molestias gemelo-sóleo izquierdo"
  }
 }

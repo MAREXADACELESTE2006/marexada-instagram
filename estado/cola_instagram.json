@@ -69,5 +69,32 @@
   "id": "18124666511327256",
   "creada": "2026-12-19T20:58:00.408872+01:00",
   "publicada": "2026-12-19T20:58:26.942727+01:00"
+ },
+ {
+  "clave": "previa-Dom 20/12 · 16:15",
+  "nombre": "previa-dom-20-12-16-15-1797729434.jpg",
+  "sha": "ddbae857c6c76c0170d36a6696cdd8c4b75df68f",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/previa-dom-20-12-16-15-1797729434.jpg",
+  "texto": "Hoxe hai previa na nosa sede, a Cafetería Kiev, ás 14:15 h! Veña tomar algo antes do Celta - Atlético Madrid 🍻 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-20T02:17:14.940749+01:00",
+  "hasta": "2026-12-20T23:59:00+01:00",
+  "estado": "publicada",
+  "intentos": 0,
+  "id": "17892717204485919",
+  "creada": "2026-12-20T02:17:16.747499+01:00",
+  "publicada": "2026-12-20T02:17:35.681484+01:00"
+ },
+ {
+  "clave": "proximo-fortuna-Lun 21/12 · 20:30",
+  "nombre": "proximo-fortuna-lun-21-12-20-30-1797729436.jpg",
+  "sha": "81fbf8932751c39518b20dd6a9ce5f9e44dbbe93",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-fortuna-lun-21-12-20-30-1797729436.jpg",
+  "texto": "Mañá xogamos! RC Celta Fortuna - Eldense, Lun 21/12 · 20:30. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-20T10:00:00+01:00",
+  "hasta": "2026-12-20T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-20T02:17:18.454572+01:00"
  }
 ]

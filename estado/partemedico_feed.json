@@ -1,5 +1,10 @@
 {
  "celta": {
+  "carl starfelt": {
+   "nombre": "Carl Starfelt",
+   "diag": "lesion muscular isquios der apariencia bajo grado",
+   "alta": false
+  },
   "borja iglesias": {
    "nombre": "Borja Iglesias",
    "diag": "molestias gemelo soleo izquierdo",
@@ -59,6 +64,7 @@
   "bernard somuah": "Rotura de la sindesmosis en el tobillo izquierdo",
   "anthony khayat": "Rotura ligamento cruzado anterior rodilla izq",
   "anxo rodriguez": "Rotura fibrilar en bíceps femoral izquierdo",
-  "borja iglesias": "Molestias gemelo-sóleo izquierdo"
+  "borja iglesias": "Molestias gemelo-sóleo izquierdo",
+  "carl starfelt": "Lesión muscular isquios der. apariencia bajo grado"
  }
 }

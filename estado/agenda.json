@@ -3,6 +3,11 @@
  "partidos": [
   {
    "equipo": "as_celtas_fem",
+   "fecha": "2026-12-16",
+   "hora": null
+  },
+  {
+   "equipo": "as_celtas_fem",
    "fecha": "2027-01-10",
    "hora": null
   },
@@ -30,11 +35,6 @@
    "equipo": "celta",
    "fecha": "2027-01-03",
    "hora": "21:00"
-  },
-  {
-   "equipo": "fortuna",
-   "fecha": "2026-12-12",
-   "hora": null
   },
   {
    "equipo": "fortuna",

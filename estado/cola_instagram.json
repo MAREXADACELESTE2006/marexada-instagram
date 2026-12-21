@@ -1,33 +1,5 @@
 [
  {
-  "clave": "previa-Dom 20/12 · 16:15",
-  "nombre": "previa-dom-20-12-16-15-1797729434.jpg",
-  "sha": "ddbae857c6c76c0170d36a6696cdd8c4b75df68f",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/previa-dom-20-12-16-15-1797729434.jpg",
-  "texto": "Hoxe hai previa na nosa sede, a Cafetería Kiev, ás 14:15 h! Veña tomar algo antes do Celta - Atlético Madrid 🍻 #RCCelta #Celta #MarexadaCeleste",
-  "desde": "2026-12-20T02:17:14.940749+01:00",
-  "hasta": "2026-12-20T23:59:00+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "17892717204485919",
-  "creada": "2026-12-20T02:17:16.747499+01:00",
-  "publicada": "2026-12-20T02:17:35.681484+01:00"
- },
- {
-  "clave": "proximo-fortuna-Lun 21/12 · 20:30",
-  "nombre": "proximo-fortuna-lun-21-12-20-30-1797729436.jpg",
-  "sha": "81fbf8932751c39518b20dd6a9ce5f9e44dbbe93",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-fortuna-lun-21-12-20-30-1797729436.jpg",
-  "texto": "Mañá xogamos! RC Celta Fortuna - Eldense, Lun 21/12 · 20:30. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
-  "desde": "2026-12-20T10:00:00+01:00",
-  "hasta": "2026-12-20T23:59:00+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "17918263659666951",
-  "creada": "2026-12-20T02:17:18.454572+01:00",
-  "publicada": "2026-12-20T10:01:26.741718+01:00"
- },
- {
   "clave": "resultado-celta-Dom 20/12-0-2-g",
   "nombre": "resultado-celta-dom-20-12-0-2-g-1797786952.jpg",
   "sha": "e4e16809546295f9fc7ea9eb0e36e0bc6dada807",
@@ -41,20 +13,6 @@
   "creada": "2026-12-20T18:15:54.254275+01:00",
   "grupo": "final-celta",
   "publicada": "2026-12-20T18:16:05.618858+01:00"
- },
- {
-  "clave": "partemedico-celta-d43fbce117-1",
-  "nombre": "partemedico-celta-d43fbce117-1-1797797855.jpg",
-  "sha": "ad3a6f3403c33ffa366b3950328a580d1bf0f431",
-  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/partemedico-celta-d43fbce117-1-1797797855.jpg",
-  "texto": "Parte médico do Celta: 5 xogadores en baixa. Carl Starfelt, Borja Iglesias, Álvaro Núñez, Iago Aspas, Sebastián Cáceres. Moito ánimo e pronta recuperación! 💙 #RCCelta #Celta #MarexadaCeleste 📸 Fotos: Web oficial do RC Celta (@rccelta)",
-  "desde": "2026-12-20T21:17:35.995455+01:00",
-  "hasta": "2026-12-20T23:59:00+01:00",
-  "estado": "publicada",
-  "intentos": 0,
-  "id": "18176481409519255",
-  "creada": "2026-12-20T21:17:38.145659+01:00",
-  "publicada": "2026-12-20T21:17:58.605501+01:00"
  },
  {
   "clave": "proximo-fortuna-hoxe-Lun 21/12 · 20:30",
@@ -182,5 +140,31 @@
   "creada": "2026-12-21T22:31:19.898174+01:00",
   "grupo": "final-fortuna",
   "publicada": "2026-12-21T22:31:37.686651+01:00"
+ },
+ {
+  "clave": "proximo-baloncesto-fem-hoxe-Mar 22/12 · 21:00",
+  "nombre": "proximo-baloncesto-fem-hoxe-mar-22-12-21-00-1797894858.jpg",
+  "sha": "6f65ac32fbc602a9a6ca3c09ee0bde52e0ccdd92",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/proximo-baloncesto-fem-hoxe-mar-22-12-21-00-1797894858.jpg",
+  "texto": "Hoxe xogamos! BAXI Ferrol - Celta Femxa Zorka, Mar 22/12 · 21:00. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
+  "desde": "2026-12-22T10:00:00+01:00",
+  "hasta": "2026-12-22T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-22T00:14:20.804707+01:00"
+ },
+ {
+  "clave": "clasificacion-fortuna-Xornada 19",
+  "nombre": "clasificacion-fortuna-xornada-19-1797894860.jpg",
+  "sha": "dbbf742c7d7f5cfb630c7d21ed27774d3f601c17",
+  "url": "https://raw.githubusercontent.com/MAREXADACELESTE2006/marexada-instagram/imagenes/historias/clasificacion-fortuna-xornada-19-1797894860.jpg",
+  "texto": "Así está a clasificación de LaLiga Hypermotion (Celta Fortuna) tras a xornada 19. 💙 #RCCelta #Celta #MarexadaCeleste",
+  "desde": "2026-12-22T19:00:00+01:00",
+  "hasta": "2026-12-22T23:59:00+01:00",
+  "estado": "pendiente",
+  "intentos": 0,
+  "id": null,
+  "creada": "2026-12-22T00:14:22.581409+01:00"
  }
 ]

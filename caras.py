@@ -36,9 +36,27 @@ def _candidatos():
     return out
 
 
+def _alias(nombre):
+    """v111: alias_caras.json: nombres como los escribe la fuente («López Salgueiro», «Germain Jonathan Miller») -> el nombre de la foto («Joel López»,
+    «Germain Milla»). Vale el nombre exacto o que el alias esté dentro del nombre (si el alias tiene al menos 2 palabras)."""
+    try:
+        alias = json.load(open(os.path.join(BASE, "alias_caras.json"), encoding="utf-8"))
+    except Exception:
+        return nombre
+    s = _slug(nombre)
+    for origen, destino in alias.items():
+        if origen.startswith("_"):
+            continue
+        k = _slug(origen)
+        if k and (s == k or (len(k.split("-")) >= 2 and all(t in s.split("-") for t in k.split("-")))):
+            return destino
+    return nombre
+
+
 def buscar(nombre, plantilla=False, grupo=None):
     """plantilla=True (v86): el jugador es seguro del Celta (p. ej. el once de la alineación); si el nombre no cuadra del todo («Andrei Radu» por
     «Ionuț Radu») se acepta el apellido cuando solo UN jugador de la plantilla lo lleva. Con plantilla=False (rivales, goleadores) se sigue sin adivinar."""
+    nombre = _alias(nombre)                                              # v111: alias_caras.json
     s = _slug(nombre)
     if not s:
         return None

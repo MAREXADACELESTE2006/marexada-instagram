@@ -1,7 +1,18 @@
-# Marexada Celeste · Instagram automático · v110
+# Marexada Celeste · Instagram automático · v111
 
 Diseños de partido + lector de la web del club (rccelta.es).
 Descubre las noticias del club, genera las historias y las publica en Instagram (ver las novedades de cada versión).
+
+## Novedades v111 (historias repetidas, nombres que no reconocía y la cara de Mateo Sobral)
+- **Contra las historias repetidas en Instagram** (se vieron dos veces el resultado final del Celta y la alineación del Fortuna). No se ha podido ver el repositorio para saber la causa exacta, así que hay cuatro barreras:
+  1. **Guardado inmediato** (`instagram.py`, `persistir_cola()`): en cuanto se publica una historia, la cola se guarda ya en el repositorio con la API de GitHub, sin esperar al último paso del trabajo. Si el trabajo se corta, se cancela o falla el «git push» final, la historia ya publicada queda apuntada y la siguiente ejecución no la repite. *(Era el único hueco que quedaba entre publicar y apuntarlo.)*
+  2. **Misma imagen = misma historia** (`huella.py`): si otra historia con el mismo aspecto ya está en la cola o ya salió en las últimas 36 h, no se vuelve a encolar aunque tenga otra clave, y llega un aviso «♻️ Evitada una historia repetida». En `diario.py` tampoco se vuelve a enviar a Telegram una imagen idéntica a otra de hoy.
+  3. **Una alineación por equipo y día** en Instagram (como ya pasaba con el resultado final): si el club la publica dos veces con otro identificador, solo sale la primera.
+  4. El trabajo de GitHub tenía un límite de **5 minutos** (`timeout-minutes`); ahora **10**, para que un día lento de las fuentes no lo corte a medias.
+  - Si vuelve a repetirse alguna, hay que mirar en Telegram si llegaron dos mensajes «✅ Publicada en Instagram» con el mismo texto y a qué hora, y si aparece algún «♻️».
+- **Nombres que no reconocía** (`caras.py` + `alias_caras.json`, nuevo): «López Salgueiro» → Joel López; «Germain Jonathan Miller» → Germain Milla. El archivo `alias_caras.json` se puede ampliar a mano: a la izquierda el nombre como lo escribe la fuente y a la derecha el nombre de la foto de `assets/caras`.
+- **Cara de Mateo Sobral** añadida (`assets/caras/mateo-sobral.webp`).
+- Archivos nuevos: `huella.py`, `alias_caras.json`, `assets/caras/mateo-sobral.webp`. Cambiados: `instagram.py`, `diario.py`, `caras.py`, `.github/workflows/diario.yml`, `LEEME.md`.
 
 ## Novedades v110 (aviso «Faite socio» cada 15 días con 5 estilos; historias antiguas como siempre)
 - **Las historias antiguas (convocatoria, alineación, previa, próximo partido, resultado, gol, clasificación, entradas, cumpleaños, efemérides…) vuelven a ser exactamente las de la v102**: `generar_historia.py` es el de la v102. (En la v109 se les había dado el estilo nuevo y se ha deshecho.)

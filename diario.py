@@ -16,6 +16,7 @@ Opciones: --forzar (ignora lo ya generado), --sin-estado (no actualiza estado/pu
 import caras
 from entradas import PENA_DIAS_DESPUES              # v96: la peña cierra un día DESPUÉS que el club (se cambia en entradas.py)
 import argparse
+import hashlib
 import datetime
 import json
 import os
@@ -703,6 +704,12 @@ def grupo_final(clave):
     return f"final-{m.group(1)}" if m else None
 
 
+def grupo_alineacion(clave):
+    """v111: una sola alineación por equipo y día en Instagram (si el club la publica dos veces con otro identificador, solo sale la primera)."""
+    m = re.match(r"alineacion-(.+?)-(\d{4}-\d{2}-\d{2})", clave)
+    return f"alineacion-{m.group(1)}-{m.group(2)}" if m else None
+
+
 def _largo_x(t):
     return sum(2 if ord(c) > 0xFFFF or 0x2190 <= ord(c) <= 0x2BFF else 1 for c in t)          # los emojis cuentan doble en X
 
@@ -1074,6 +1081,24 @@ def main():
             avisos.append(f"No se pudo generar {h['clave']}: {e}")
             h["imagen"] = None
     historias = [h for h in historias if h["imagen"]]
+    imagenes_vistas, repetidas = set(), []                                  # v111: la MISMA imagen dos veces el mismo día es una historia repetida
+    unicas = []
+    for h in historias:
+        try:
+            from huella import huella_imagen
+            huella = f"imgsha-{hoy.isoformat()}-" + huella_imagen(h["imagen"])[:16]
+        except OSError:
+            unicas.append(h)
+            continue
+        if not a.forzar and (huella in estado or huella in imagenes_vistas):
+            repetidas.append(h["clave"])
+            continue
+        imagenes_vistas.add(huella)
+        h["_huella"] = huella
+        unicas.append(h)
+    if repetidas:
+        avisos.append("Historia repetida (misma imagen que otra de hoy), no se vuelve a enviar: " + ", ".join(repetidas))
+    historias = unicas
     plan_feed = planificar_feed(historias, datos, d_datos, hoy, estado, DECISIONES_PARTE, avisos)       # v104: feed
     feeds = generar_feed(plan_feed, carpeta, avisos)
     if not a.offline and not a.sin_instagram:                          # v57: las historias nuevas se suben y se apuntan para publicarlas en Instagram (lo hace instagram.py)
@@ -1085,7 +1110,7 @@ def main():
                 if h["clave"].startswith("fichaje-") and os.environ.get("FICHAJES_INSTAGRAM") != "1":      # v107: de momento los fichajes van SOLO a Telegram, para revisarlos
                     continue
                 try:
-                    grupo = grupo_final(h["clave"])          # v99: el marcador y la crónica del mismo equipo son UN solo final: a Instagram solo sale el primero (a Telegram siguen llegando los dos)
+                    grupo = grupo_final(h["clave"]) or grupo_alineacion(h["clave"])          # v99: el marcador y la crónica del mismo equipo son UN solo final: a Instagram solo sale el primero (a Telegram siguen llegando los dos)
                     instagram.encolar(h["clave"], h["imagen"], h["texto"], *ventana_instagram(h), grupo=grupo)        # v86: sin etiquetas a jugadores
                 except Exception as e:
                     avisos.append(f"Instagram (preparar {h['clave']}): {e}")
@@ -1148,6 +1173,10 @@ def main():
             estado[clave_resumen] = hoy.isoformat()
         for h in historias:
             estado[h["clave"]] = hoy.isoformat()
+            if h.get("_huella"):
+                estado[h["_huella"]] = hoy.isoformat()
+        for c_rep in repetidas:                                    # v111: las repetidas se anotan para no volver a generarlas cada vez
+            estado[c_rep] = hoy.isoformat()
         for h in historias:                                        # v108: cuándo salió el último «Faite socio» y cuál toca después
             if h["clave"].startswith("faite-socio-"):
                 os.makedirs(os.path.dirname(FAITE_SOCIO_ESTADO), exist_ok=True)

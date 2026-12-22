@@ -16,6 +16,7 @@ Uso:
 """
 import argparse
 import base64
+import hashlib
 import datetime
 import json
 import os
@@ -145,6 +146,15 @@ def encolar(clave, ruta_imagen, texto, desde, hasta, etiquetas=None, grupo=None,
     cola = cargar_cola()
     if any(i["clave"] == clave for i in cola):
         return False
+    from huella import huella_imagen
+    huella = huella_imagen(ruta_imagen)
+    lim36 = ahora() - datetime.timedelta(hours=36)
+    igual = next((i for i in cola if i.get("hash") == huella and i["estado"] in ("pendiente", "publicada", "simulada")
+                  and datetime.datetime.fromisoformat(i["creada"]) > lim36), None)
+    if igual:                                                        # v111: la MISMA imagen ya está en la cola (o ya salió): no se repite aunque tenga otra clave
+        print(f"Instagram: {clave} no se encola: es la misma imagen que {igual['clave']} ({igual['estado']}).")
+        avisar(f"♻️ Evitada una historia repetida en Instagram (misma imagen que otra de las últimas horas): {texto[:120]}")
+        return False
     if grupo:
         lim = ahora() - datetime.timedelta(hours=30)
         previa = next((i for i in cola if i.get("grupo") == grupo and i["estado"] in ("pendiente", "publicada", "simulada")
@@ -159,13 +169,34 @@ def encolar(clave, ruta_imagen, texto, desde, hasta, etiquetas=None, grupo=None,
         time.sleep(5)
         url, sha = subir_imagen(ruta_imagen, nombre)
     cola.append({"clave": clave, "nombre": nombre, "sha": sha, "url": url, "texto": texto, "desde": desde.isoformat(), "hasta": hasta.isoformat(),
-                 "estado": "pendiente", "intentos": 0, "id": None, "creada": ahora().isoformat(), **({"grupo": grupo} if grupo else {}), **({"etiquetas": list(etiquetas)} if etiquetas else {}),
+                 "estado": "pendiente", "intentos": 0, "id": None, "creada": ahora().isoformat(), "hash": huella, **({"grupo": grupo} if grupo else {}), **({"etiquetas": list(etiquetas)} if etiquetas else {}),
                  **({"destino": destino} if destino != "historia" else {})})      # v104: «feed» = publicación normal en el perfil (texto = pie)
     guardar_cola(cola)
     return True
 
 
 # ---------------------------------------------------------------- Telegram (avisos)
+def persistir_cola():
+    """v111: tras publicar una historia, guarda YA la cola en el repositorio (API de GitHub), sin esperar al último paso del trabajo. Si el trabajo
+    se corta, se cancela o falla el «git push» final, la historia ya publicada queda apuntada y la siguiente ejecución no la repite. Es un extra:
+    si falla, no pasa nada (el último paso del trabajo la guarda igual)."""
+    if "GITHUB_TOKEN" not in os.environ or "GITHUB_REPOSITORY" not in os.environ:
+        return
+    try:
+        rama = os.environ.get("GITHUB_REF_NAME") or "main"
+        ruta = "estado/" + os.path.basename(COLA)
+        c, j = _gh("GET", f"contents/{ruta}?ref={urllib.parse.quote(rama)}")
+        cuerpo = {"message": "Cola de Instagram (historia publicada)", "branch": rama,
+                  "content": base64.b64encode(open(COLA, "rb").read()).decode()}
+        if c == 200 and isinstance(j, dict) and j.get("sha"):
+            cuerpo["sha"] = j["sha"]
+        codigo, resp = _gh("PUT", f"contents/{ruta}", cuerpo)
+        if codigo >= 300:
+            print(f"aviso: no se pudo guardar la cola en el repositorio ({codigo}: {resp.get('message', '')})", file=sys.stderr)
+    except Exception as e:
+        print(f"aviso: no se pudo guardar la cola en el repositorio ({e})", file=sys.stderr)
+
+
 def avisar(texto):
     token, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
@@ -385,6 +416,8 @@ def procesar():
                 it["estado"] = "publicada"
                 it["publicada"] = ahora().isoformat()
                 publicadas += 1
+                guardar_cola(cola)
+                persistir_cola()                                     # v111: queda apuntada en el repositorio AL MOMENTO
                 avisar(f"✅ Publicada en Instagram ({'FEED' if feed else 'historia'}): {it['texto'][:600]}")
         except Exception as e:
             it["intentos"] += 1

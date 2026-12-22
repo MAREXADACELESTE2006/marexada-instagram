@@ -29,7 +29,7 @@ concurrency:
 jobs:
   historias:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       MODO: ${{ github.event_name == 'workflow_dispatch' && (inputs.modo || 'completo') || (contains(fromJSON('["0 6 * * *","30 16 * * *","30 22 * * *"]'), github.event.schedule) && 'completo' || 'rapido') }}
     steps:

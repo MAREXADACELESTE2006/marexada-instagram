@@ -27,6 +27,11 @@
   }
  },
  "fortuna": {
+  "joel lopez": {
+   "nombre": "Joel López",
+   "diag": "lesion fibrilar en isquiotibial derecho",
+   "alta": false
+  },
   "anxo rodriguez": {
    "nombre": "Anxo Rodríguez",
    "diag": "rotura fibrilar en biceps femoral izquierdo",
@@ -65,6 +70,7 @@
   "anthony khayat": "Rotura ligamento cruzado anterior rodilla izq",
   "anxo rodriguez": "Rotura fibrilar en bíceps femoral izquierdo",
   "borja iglesias": "Molestias gemelo-sóleo izquierdo",
-  "carl starfelt": "Lesión muscular isquios der. apariencia bajo grado"
+  "carl starfelt": "Lesión muscular isquios der. apariencia bajo grado",
+  "joel lopez": "Lesión fibrilar en isquiotibial derecho"
  }
 }

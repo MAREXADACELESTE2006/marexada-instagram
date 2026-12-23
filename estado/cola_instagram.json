@@ -108,11 +108,12 @@
   "texto": "TESOUROS CELESTES (2/3): Hai 69 anos: Zubillaga, nome propio fronte a Real Sociedad 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2026-12-23T19:02:00+01:00",
   "hasta": "2026-12-23T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
+  "id": "18108722939624586",
   "creada": "2026-12-23T03:41:40.854458+01:00",
-  "hash": "20a43c203ab1d9d50baadc25bc9e2a6eda36ba98"
+  "hash": "20a43c203ab1d9d50baadc25bc9e2a6eda36ba98",
+  "publicada": "2026-12-23T19:05:53.354292+01:00"
  },
  {
   "clave": "almanaque-2026-12-23-3",

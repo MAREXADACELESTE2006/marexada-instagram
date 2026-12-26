@@ -1,7 +1,7 @@
 {
  "AS Celtas Fem (futbolme)": {
   "desde": "2026-12-22T17:11+01:00",
-  "fallos": 108,
+  "fallos": 109,
   "avisado": true,
   "motivo": "ERROR: No encuentro la tabla de clasificación en futbolme (¿ha cambiado la página?)."
  }

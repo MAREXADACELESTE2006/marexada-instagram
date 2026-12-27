@@ -1,7 +1,15 @@
-# Marexada Celeste · Instagram automático · v111
+# Marexada Celeste · Instagram automático · v113
 
 Diseños de partido + lector de la web del club (rccelta.es).
 Descubre las noticias del club, genera las historias y las publica en Instagram (ver las novedades de cada versión).
+
+## Novedades v113 (AS Celtas Fem desde futboleras.io)
+
+- futbolme bloqueaba al programa (HTTP 403). Ahora lee de futboleras.io (`futboleras.py`). Un resultado solo sale si el programa vio antes la fecha de ese partido en «Próximos partidos».
+
+## Novedades v112 (aviso de error 403)
+
+- El aviso de «HTTP 403» nombra la web que de verdad ha rechazado la petición (antes decía siempre rccelta.es, aunque fuera futbolme).
 
 ## Novedades v111 (historias repetidas, nombres que no reconocía y la cara de Mateo Sobral)
 - **Contra las historias repetidas en Instagram** (se vieron dos veces el resultado final del Celta y la alineación del Fortuna). No se ha podido ver el repositorio para saber la causa exacta, así que hay cuatro barreras:

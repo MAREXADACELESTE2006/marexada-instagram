@@ -37,13 +37,13 @@ ESTADO = os.path.join(BASE, "estado", "publicado.json")
 CONSULTAS_WEB = os.path.join(BASE, "estado", "consultas_web.json")
 # v68: freno por web. En modo RÁPIDO (que puede lanzarse cada 5 min) cada web «delicada» solo se consulta si pasaron N minutos desde la última vez.
 # Las ejecuciones COMPLETAS (3 al día) consultan siempre. ESPN / TheSportsDB (APIs abiertas de datos) no llevan freno: son las que dan los goles.
-FUENTE_HOST = {"noticias.py": "rccelta.es", "partemedico.py": "rccelta.es", "entradas.py": "rccelta.es", "fichajes.py": "rccelta.es", "besoccer.py": "besoccer.com", "futbolme.py": "futbolme.com", "baloncesto.py": "betexplorer.com"}
+FUENTE_HOST = {"noticias.py": "rccelta.es", "partemedico.py": "rccelta.es", "entradas.py": "rccelta.es", "fichajes.py": "rccelta.es", "besoccer.py": "besoccer.com", "futboleras.py": "futboleras.io", "baloncesto.py": "betexplorer.com"}
 MIN_RAPIDO = {"rccelta.es": float(os.environ.get("MIN_RCCELTA", "60")),         # el club: como mucho 1 vez por hora
               "besoccer.com": float(os.environ.get("MIN_BESOCCER", "10")),      # webs que se leen como página (HTML): sin prisas
-              "futbolme.com": float(os.environ.get("MIN_FUTBOLME", "10")),
+              "futboleras.io": float(os.environ.get("MIN_FUTBOLERAS", "60")),
               "betexplorer.com": float(os.environ.get("MIN_BETEXPLORER", "10"))}
 AGENDA = os.path.join(BASE, "estado", "agenda.json")           # fechas de los partidos cercanos (la usa el modo rápido para saber si hay algo que vigilar)
-RAPIDAS = {"calendario.py", "noticias.py", "resultados.py", "futbolme.py", "baloncesto.py", "besoccer.py", "directo.py", "alineacion.py"}     # fuentes del modo rápido: convocatorias y resultados
+RAPIDAS = {"calendario.py", "noticias.py", "resultados.py", "futboleras.py", "baloncesto.py", "besoccer.py", "directo.py", "alineacion.py"}     # fuentes del modo rápido: convocatorias y resultados
 CLAVES_RAPIDAS = ("convocatoria-", "cronica-", "resultado-", "inicio-", "descanso-", "gol-", "alineacion-", "tarjeta-", "penalti-parado-")
 HASHTAGS = "#RCCelta #Celta #MarexadaCeleste"
 HIST_TEL = "623 785 395"        # WhatsApp de la peña (el mismo que CONTACTO_PENA en generar_historia.py)
@@ -129,7 +129,8 @@ def correr(script, args, etiqueta, avisos):
     if r.returncode != 0:
         ultima = ((r.stderr or r.stdout).strip().splitlines() or ["sin detalle"])[-1]
         if re.search(r"HTTP Error 403|bloquea las peticiones", ultima):
-            avisos.append(f"{etiqueta}: rccelta.es bloquea las peticiones (HTTP 403 Forbidden); no es un fallo pasajero")
+            web = FUENTE_HOST.get(script, "la web")          # v112: se nombra la web que de verdad ha rechazado la petición
+            avisos.append(f"{etiqueta}: {web} ha rechazado la petición (HTTP 403 Forbidden); si se repite, está bloqueando al programa")
         elif TEMPORAL.search(ultima):
             codigo = re.search(r"HTTP Error (\d{3})", ultima)
             LEVES.append(f"{etiqueta}: la web no respondía ({'HTTP ' + codigo.group(1) if codigo else 'sin respuesta'}); se reintenta sola en la próxima ejecución")
@@ -1000,7 +1001,7 @@ def main():
             ("resultados.py", ["--ahora", ahora, "--salida", d_datos], "Resultados Celta/Fortuna"),
             ("directo.py", ["--salida", d_datos], "Celta y Celta Fortuna en directo"),
             ("alineacion.py", ["--ahora", ahora, "--salida", d_datos], "Alineación del Celta (ESPN)"),     # v85
-            ("futbolme.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "AS Celtas Fem (futbolme)"),
+            ("futboleras.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "AS Celtas Fem (futboleras)"),
             ("baloncesto.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "Celta Femxa Zorka (BetExplorer)"),        # v87
             ("clasificacion_baloncesto.py", ["--salida", d_datos], "Clasificación LF Endesa (Federación)"),               # v87
             ("partemedico.py", ["--hoy", hoy.isoformat(), "--salida", d_datos], "Parte médico (rccelta.es)"),

@@ -4,5 +4,11 @@
   "fallos": 170,
   "avisado": true,
   "motivo": "urllib.error.HTTPError: HTTP Error 403: Forbidden"
+ },
+ "Noticias rccelta.es": {
+  "desde": "2026-12-28T22:32+01:00",
+  "fallos": 1,
+  "avisado": false,
+  "motivo": "ERROR: celta: no se pudo abrir https://rccelta.es/categorias-actualidad-equipo/primer-equipo/ (rccelta.es no responde (HTTP Error 502: Bad Gateway))"
  }
 }

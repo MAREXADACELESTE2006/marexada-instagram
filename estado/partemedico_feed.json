@@ -1,5 +1,15 @@
 {
  "celta": {
+  "sebastian caceres": {
+   "nombre": "Sebastián Cáceres",
+   "diag": "rotura fibrilar grado i biceps femoral der",
+   "alta": false
+  },
+  "alvaro nunez": {
+   "nombre": "Álvaro Núñez",
+   "diag": "apendicitis",
+   "alta": false
+  },
   "carl starfelt": {
    "nombre": "Carl Starfelt",
    "diag": "lesion semimembranoso afecta tendon prox muslo d",
@@ -10,26 +20,16 @@
    "diag": "lesion soleo izquierdo",
    "alta": false
   },
-  "alvaro nunez": {
-   "nombre": "Álvaro Núñez",
-   "diag": "apendicitis",
-   "alta": false
-  },
   "iago aspas": {
    "nombre": "Iago Aspas",
    "diag": "rotura fibrilar bajo grado biceps femoral derecho",
-   "alta": false
-  },
-  "sebastian caceres": {
-   "nombre": "Sebastián Cáceres",
-   "diag": "rotura fibrilar grado i biceps femoral der",
    "alta": false
   }
  },
  "fortuna": {
   "joel lopez": {
    "nombre": "Joel López",
-   "diag": "lesion fibrilar en isquiotibial derecho",
+   "diag": "elongacion en biceps femoral pierna derecha",
    "alta": false
   },
   "anxo rodriguez": {
@@ -71,6 +71,6 @@
   "anxo rodriguez": "Rotura fibrilar en bíceps femoral izquierdo",
   "borja iglesias": "Lesión sóleo izquierdo",
   "carl starfelt": "Lesión semimembranoso afecta tendón prox. muslo D",
-  "joel lopez": "Lesión fibrilar en isquiotibial derecho"
+  "joel lopez": "Elongación en bíceps femoral pierna derecha"
  }
 }

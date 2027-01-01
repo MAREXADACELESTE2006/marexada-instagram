@@ -7,7 +7,7 @@
  },
  "AS Celtas Fem (futboleras)": {
   "desde": "2027-01-01T16:31+01:00",
-  "fallos": 1,
+  "fallos": 2,
   "avisado": false,
   "motivo": "ERROR: futboleras: esperaba 14 equipos en la clasificación y leo 0 (¿ha cambiado la página?)."
  }

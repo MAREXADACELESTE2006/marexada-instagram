@@ -40,12 +40,28 @@ GENERICAS = {"c", "f", "ud", "cf", "fc", "cd", "rc", "rcd", "sd", "ad", "ce", "u
 # v101: erratas y nombres alternativos que escribe el club («Villareal», «Vila-real»...) -> el nombre que usa equipos.json
 ALIAS = ((re.compile(r"\bvil+a\s?r+e+a?l\b"), "villarreal"),)
 
+# v112: nombres que por sí solos valen para más de un club. «Deportivo» a secas (así lo escribe ESPN) es SIEMPRE el de A Coruña;
+# el Alavés siempre lleva «Alavés» en el nombre. Tiene que coincidir el nombre entero, no solo una parte.
+NOMBRES_FIJOS = (
+    (re.compile(r"(?:(?:r ?c ?d?|real club|real|club) )?(?:deportivo|depor)(?: (?:de )?(?:(?:la|a) )?coruna)?(?: abanca)?(?: b)?"), "deportivo-la-coruna"),
+    (re.compile(r"(?:real )?sporting(?: b)?"), "sporting-gijon"),
+    (re.compile(r"sporting (?:clube )?de (?:portugal|lisboa)|sporting (?:portugal|lisboa|lisbon)"), "sporting-cp"),
+    (re.compile(r"betis"), "real-betis-balompie"),
+    (re.compile(r"real racing(?: club)?(?: de santander)?"), "racing-santander"),
+    (re.compile(r"(?:ac )?sparta (?:de )?praga"), "sparta-praha"),
+    (re.compile(r"(?:sk )?slavia (?:de )?praga"), "slavia-praha"),
+    (re.compile(r"(?:olympique (?:de )?)?marsella"), "olympique-de-marseille-om"),
+    (re.compile(r"(?:olympique (?:de )?)?lyon"), "olympique-lyonnais"),
+)
+# v112: palabras que comparten muchos clubes: una sola de estas no basta para dar por bueno un escudo («Manchester City» no es el United)
+COMUNES = {"atletico", "athletic", "racing", "sporting", "deportivo", "olympique", "manchester", "united", "borussia", "dinamo", "sparta", "slavia", "ferrol"}
+
 
 def _tokens_equipos():
     """palabra distintiva -> slug (solo las que no se repiten entre clubes), para el parecido por errata."""
     cuenta, mapa = {}, {}
     for slug, e in EQUIPOS.items():
-        for w in {w for w in norm(e["nombre"]).split() if w not in GENERICAS and len(w) >= 6}:
+        for w in {w for w in norm(e["nombre"]).split() if w not in GENERICAS and w not in COMUNES and len(w) >= 6}:
             cuenta[w] = cuenta.get(w, 0) + 1
             mapa[w] = slug
     return {w: sl for w, sl in mapa.items() if cuenta[w] == 1}
@@ -58,17 +74,25 @@ def slug_equipo(nombre):
     n = norm(nombre)
     for rx, sustituto in ALIAS:
         n = rx.sub(sustituto, n)
+    limpio = " ".join(n.split())
+    for rx, slug in NOMBRES_FIJOS:                     # v112: «Deportivo» = A Coruña, nunca el Alavés
+        if rx.fullmatch(limpio):
+            return slug
     a = {w for w in n.split() if w not in GENERICAS}
     if a == {"celta"}:
         return "celta-vigo"
-    mejor, pts = None, 0.0
+    mejor, pts, empate = None, 0.0, False
     for slug, e in EQUIPOS.items():
         b = {w for w in norm(e["nombre"]).split() if w not in GENERICAS}
         if not a or not b or not (a & b):
             continue
         j = len(a & b) / len(a | b)
         if j > pts:
-            mejor, pts = slug, j
+            mejor, pts, empate = slug, j, False
+        elif j == pts:
+            empate = True
+    if empate:                                         # v112: dos clubes encajan igual de bien -> no se elige al azar (salen las siglas, nunca un escudo equivocado)
+        mejor, pts = None, 0.0
     if pts < 0.5 and re.search(r"\s(?:en|no|na)\s", " " + n + " ") and len(a) > 1:   # v101: «Villarreal CF en Abanca Balaídos» -> solo lo de antes del «en»
         antes = re.split(r"\s(?:en|no|na)\s", n.strip())[0].strip()
         if antes and antes != n.strip():

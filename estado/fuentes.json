@@ -4,5 +4,11 @@
   "fallos": 170,
   "avisado": true,
   "motivo": "urllib.error.HTTPError: HTTP Error 403: Forbidden"
+ },
+ "AS Celtas Fem (futboleras)": {
+  "desde": "2027-01-01T16:31+01:00",
+  "fallos": 1,
+  "avisado": false,
+  "motivo": "ERROR: futboleras: esperaba 14 equipos en la clasificación y leo 0 (¿ha cambiado la página?)."
  }
 }

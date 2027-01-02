@@ -7,11 +7,12 @@
   "texto": "Mañá xogamos! Celta - Deportivo, Dom 03/01 · 21:00. Forza! 💙 #RCCelta #Celta #MarexadaCeleste",
   "desde": "2027-01-02T10:00:00+01:00",
   "hasta": "2027-01-02T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
+  "id": "18125222348077765",
   "creada": "2027-01-02T03:49:17.099609+01:00",
-  "hash": "df3facd8d476ced921a3faf0f024e5edc08924c6"
+  "hash": "df3facd8d476ced921a3faf0f024e5edc08924c6",
+  "publicada": "2027-01-02T10:01:28.355331+01:00"
  },
  {
   "clave": "proximo-baloncesto-fem-Dom 03/01 · 18:00",

@@ -22,10 +22,11 @@
   "texto": "Mañá xogamos! Kutxabank Araski - Celta Femxa Zorka, Dom 03/01 · 18:00. Forza! 💙 #CeltaBaloncesto #CeltaFemxaZorka #MarexadaCeleste",
   "desde": "2027-01-02T10:00:00+01:00",
   "hasta": "2027-01-02T23:59:00+01:00",
-  "estado": "pendiente",
+  "estado": "publicada",
   "intentos": 0,
-  "id": null,
+  "id": "18152477683605380",
   "creada": "2027-01-02T03:49:18.854482+01:00",
-  "hash": "d0d44533c2acdd556878a10ab5c76a4180db9f10"
+  "hash": "d0d44533c2acdd556878a10ab5c76a4180db9f10",
+  "publicada": "2027-01-02T10:01:40.015281+01:00"
  }
 ]
